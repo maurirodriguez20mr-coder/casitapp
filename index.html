@@ -1,755 +1,739 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+<!DOCTYPE html>
+<html lang="es">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2575.7">
-  <style type="text/css">
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
-    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ObraControl</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0A0A0F;--surf:#131318;--surf2:#1C1C24;--border:#2A2A38;--accent:#6366F1;--green:#10B981;--amber:#F59E0B;--red:#EF4444;--tp:#F1F1F3;--ts:#8B8B9E;--tt:#4A4A5A}
+body{background:var(--bg);color:var(--tp);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;max-width:480px;margin:0 auto}
+h1{font-size:22px;font-weight:700}
+#loading-screen{position:fixed;inset:0;background:var(--bg);z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.spinner{width:28px;height:28px;border:2.5px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loading-screen p{font-size:13px;color:var(--ts)}
+#auth-screen{position:fixed;inset:0;background:var(--bg);z-index:500;display:none;align-items:center;justify-content:center;padding:24px}
+#auth-screen.active{display:flex}
+.auth-box{width:100%;max-width:380px}
+.auth-logo{font-size:48px;text-align:center;margin-bottom:8px}
+.auth-title{font-size:24px;font-weight:700;text-align:center;margin-bottom:4px}
+.auth-sub{font-size:13px;color:var(--ts);text-align:center;margin-bottom:32px}
+.auth-tabs{display:flex;background:var(--surf2);border-radius:12px;padding:4px;margin-bottom:20px}
+.auth-tab{flex:1;padding:8px;text-align:center;font-size:13px;font-weight:500;color:var(--ts);cursor:pointer;border-radius:9px;transition:.2s}
+.auth-tab.active{background:var(--surf);color:var(--tp)}
+.auth-error{background:rgba(239,68,68,.12);border:.5px solid rgba(239,68,68,.3);color:var(--red);border-radius:10px;padding:10px 14px;font-size:12px;margin-bottom:12px;display:none}
+.auth-error.show{display:block}
+#obras-screen{position:fixed;inset:0;background:var(--bg);z-index:400;display:none;flex-direction:column;padding:0 16px 24px;overflow-y:auto}
+#obras-screen.active{display:flex}
+.obras-header{padding:20px 0 16px;display:flex;justify-content:space-between;align-items:center}
+.obra-item{background:var(--surf);border-radius:14px;border:.5px solid var(--border);padding:16px;margin-bottom:10px;cursor:pointer;display:flex;align-items:center;gap:14px}
+.obra-item-icon{width:44px;height:44px;border-radius:12px;background:rgba(99,102,241,.15);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.obra-item-info{flex:1;min-width:0}
+.obra-item-name{font-size:15px;font-weight:600}
+.obra-item-meta{font-size:11px;color:var(--ts);margin-top:3px}
+.new-obra-btn{background:var(--surf2);border:1.5px dashed var(--border);border-radius:14px;padding:16px;display:flex;align-items:center;gap:14px;cursor:pointer;margin-bottom:10px}
+.new-obra-plus{width:44px;height:44px;border-radius:12px;background:rgba(99,102,241,.1);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--accent);flex-shrink:0}
+#sync-bar{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:300;padding:8px 16px;font-size:11px;font-weight:500;text-align:center;transition:.3s;display:none}
+#sync-bar.syncing{display:block;background:#1C1C24;color:var(--ts)}
+#sync-bar.error{display:block;background:rgba(239,68,68,.15);color:var(--red)}
+#sync-bar.ok{display:block;background:rgba(16,185,129,.12);color:var(--green)}
+#app{display:none;padding-bottom:80px}
+#app.active{display:block}
+.top-bar{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 0}
+.top-bar-obra{font-size:11px;color:var(--ts);cursor:pointer;display:flex;align-items:center;gap:4px}
+.tab-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#0D0D14;border-top:.5px solid var(--border);display:flex;z-index:100;padding:8px 0 max(16px,env(safe-area-inset-bottom))}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;opacity:.4;transition:.2s}
+.tab.active{opacity:1;color:var(--accent)}
+.tab svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab span{font-size:9px;font-weight:500}
+.screen{display:none;padding:0 16px}
+.screen.active{display:block}
+.page-header{padding:12px 0 8px}
+.card{background:var(--surf);border-radius:14px;border:.5px solid var(--border);padding:14px;margin-bottom:10px}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.metric-card{background:var(--surf);border-radius:12px;border:.5px solid var(--border);padding:12px}
+.metric-label{font-size:10px;color:var(--ts);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.metric-value{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.metric-sub{font-size:9px;color:var(--tt);margin-top:2px}
+.span2{grid-column:span 2}
+.progress-track{height:4px;background:var(--surf2);border-radius:2px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;border-radius:2px;transition:width .3s}
+.badge{display:inline-flex;align-items:center;font-size:10px;font-weight:500;padding:3px 8px;border-radius:20px}
+.section-title{font-size:10px;font-weight:500;color:var(--ts);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.mov-row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surf);border-radius:12px;border:.5px solid var(--border);margin-bottom:6px;cursor:pointer}
+.mov-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.mov-info{flex:1;min-width:0}
+.mov-title{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mov-sub{font-size:10px;color:var(--ts);margin-top:1px}
+.mov-amount{font-size:12px;font-weight:600;white-space:nowrap}
+.form-card{background:var(--surf);border-radius:14px;border:.5px solid var(--border);padding:14px;margin-bottom:10px}
+.form-group{margin-bottom:12px}
+.form-label{font-size:9px;font-weight:500;color:var(--tt);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;display:block}
+.form-input{width:100%;background:var(--surf2);border:.5px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--tp);font-size:14px;outline:none;transition:.2s}
+.form-input:focus{border-color:var(--accent)}
+.form-input.big{font-size:26px;font-weight:700}
+select.form-input{appearance:none;cursor:pointer}
+.chip-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}
+.chip{padding:6px 12px;border-radius:20px;font-size:11px;font-weight:500;cursor:pointer;border:.5px solid var(--border);background:var(--surf2);color:var(--ts);transition:.15s;user-select:none}
+.chip.selected{background:rgba(99,102,241,.15);color:var(--accent);border-color:var(--accent)}
+.btn{width:100%;padding:14px;border-radius:14px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:.2s;margin-bottom:2px}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-danger{background:rgba(239,68,68,.15);color:var(--red);margin-top:8px}
+.fab{position:fixed;bottom:90px;right:max(16px,calc(50vw - 240px + 16px));width:50px;height:50px;border-radius:25px;background:var(--accent);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;box-shadow:0 0 0 8px rgba(99,102,241,.15);z-index:99}
+.fab:active{transform:scale(.94)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:none;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surf);border-radius:20px 20px 0 0;padding:20px 16px max(24px,env(safe-area-inset-bottom));width:100%;max-width:480px;max-height:92vh;overflow-y:auto}
+.modal-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:16px}
+.etapa-row{display:flex;gap:12px}
+.etapa-line{display:flex;flex-direction:column;align-items:center}
+.etapa-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;font-weight:700}
+.etapa-connector{flex:1;width:1.5px;background:var(--border);min-height:40px;margin-top:4px}
+.etapa-content{flex:1;padding-top:2px;padding-bottom:20px;cursor:pointer}
+.empty{text-align:center;padding:48px 16px;color:var(--ts)}
+.empty-icon{font-size:40px;margin-bottom:12px}
+.empty p{font-size:13px;line-height:1.6}
+.filter-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none;margin-bottom:12px}
+.filter-row::-webkit-scrollbar{display:none}
+.filter-chip{padding:6px 14px;border-radius:20px;font-size:11px;font-weight:500;cursor:pointer;border:.5px solid var(--border);background:var(--surf);color:var(--ts);white-space:nowrap;flex-shrink:0}
+.filter-chip.active{background:rgba(99,102,241,.15);color:var(--accent);border-color:var(--accent)}
+.search-input{width:100%;background:var(--surf);border:.5px solid var(--border);border-radius:12px;padding:10px 14px;color:var(--tp);font-size:13px;outline:none;margin-bottom:12px}
+.search-input:focus{border-color:var(--accent)}
+.summary-bar{background:var(--surf);border-radius:12px;border:.5px solid var(--border);padding:12px 14px;display:flex;justify-content:space-between;margin-bottom:10px}
+.sum-item{text-align:center}
+.sum-val{font-size:14px;font-weight:700}
+.sum-label{font-size:9px;color:var(--ts);margin-top:1px}
+.chart-wrap{position:relative;width:100%;height:140px;margin-top:8px}
+.mat-row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surf);border-radius:12px;border:.5px solid var(--border);margin-bottom:6px;cursor:pointer}
+.mat-icon{width:34px;height:34px;border-radius:9px;background:rgba(20,184,166,.12);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.mat-info{flex:1;min-width:0}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
 </head>
 <body>
-<p class="p1">&lt;!DOCTYPE html&gt;</p>
-<p class="p1">&lt;html lang="es"&gt;</p>
-<p class="p1">&lt;head&gt;</p>
-<p class="p1">&lt;meta charset="UTF-8"&gt;</p>
-<p class="p1">&lt;meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"&gt;</p>
-<p class="p1">&lt;title&gt;ObraControl&lt;/title&gt;</p>
-<p class="p1">&lt;style&gt;</p>
-<p class="p1">*{box-sizing:border-box;margin:0;padding:0}</p>
-<p class="p1">:root{--bg:#0A0A0F;--surf:#131318;--surf2:#1C1C24;--border:#2A2A38;--accent:#6366F1;--green:#10B981;--amber:#F59E0B;--red:#EF4444;--tp:#F1F1F3;--ts:#8B8B9E;--tt:#4A4A5A}</p>
-<p class="p1">body{background:var(--bg);color:var(--tp);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;max-width:480px;margin:0 auto}</p>
-<p class="p1">h1{font-size:22px;font-weight:700}</p>
-<p class="p1">#loading-screen{position:fixed;inset:0;background:var(--bg);z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}</p>
-<p class="p1">.spinner{width:28px;height:28px;border:2.5px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}</p>
-<p class="p1">@keyframes spin{to{transform:rotate(360deg)}}</p>
-<p class="p1">#loading-screen p{font-size:13px;color:var(--ts)}</p>
-<p class="p1">#auth-screen{position:fixed;inset:0;background:var(--bg);z-index:500;display:none;align-items:center;justify-content:center;padding:24px}</p>
-<p class="p1">#auth-screen.active{display:flex}</p>
-<p class="p1">.auth-box{width:100%;max-width:380px}</p>
-<p class="p1">.auth-logo{font-size:48px;text-align:center;margin-bottom:8px}</p>
-<p class="p1">.auth-title{font-size:24px;font-weight:700;text-align:center;margin-bottom:4px}</p>
-<p class="p1">.auth-sub{font-size:13px;color:var(--ts);text-align:center;margin-bottom:32px}</p>
-<p class="p1">.auth-tabs{display:flex;background:var(--surf2);border-radius:12px;padding:4px;margin-bottom:20px}</p>
-<p class="p1">.auth-tab{flex:1;padding:8px;text-align:center;font-size:13px;font-weight:500;color:var(--ts);cursor:pointer;border-radius:9px;transition:.2s}</p>
-<p class="p1">.auth-tab.active{background:var(--surf);color:var(--tp)}</p>
-<p class="p1">.auth-error{background:rgba(239,68,68,.12);border:.5px solid rgba(239,68,68,.3);color:var(--red);border-radius:10px;padding:10px 14px;font-size:12px;margin-bottom:12px;display:none}</p>
-<p class="p1">.auth-error.show{display:block}</p>
-<p class="p1">#obras-screen{position:fixed;inset:0;background:var(--bg);z-index:400;display:none;flex-direction:column;padding:0 16px 24px;overflow-y:auto}</p>
-<p class="p1">#obras-screen.active{display:flex}</p>
-<p class="p1">.obras-header{padding:20px 0 16px;display:flex;justify-content:space-between;align-items:center}</p>
-<p class="p1">.obra-item{background:var(--surf);border-radius:14px;border:.5px solid var(--border);padding:16px;margin-bottom:10px;cursor:pointer;display:flex;align-items:center;gap:14px}</p>
-<p class="p1">.obra-item-icon{width:44px;height:44px;border-radius:12px;background:rgba(99,102,241,.15);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}</p>
-<p class="p1">.obra-item-info{flex:1;min-width:0}</p>
-<p class="p1">.obra-item-name{font-size:15px;font-weight:600}</p>
-<p class="p1">.obra-item-meta{font-size:11px;color:var(--ts);margin-top:3px}</p>
-<p class="p1">.new-obra-btn{background:var(--surf2);border:1.5px dashed var(--border);border-radius:14px;padding:16px;display:flex;align-items:center;gap:14px;cursor:pointer;margin-bottom:10px}</p>
-<p class="p1">.new-obra-plus{width:44px;height:44px;border-radius:12px;background:rgba(99,102,241,.1);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--accent);flex-shrink:0}</p>
-<p class="p1">#sync-bar{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:300;padding:8px 16px;font-size:11px;font-weight:500;text-align:center;transition:.3s;display:none}</p>
-<p class="p1">#sync-bar.syncing{display:block;background:#1C1C24;color:var(--ts)}</p>
-<p class="p1">#sync-bar.error{display:block;background:rgba(239,68,68,.15);color:var(--red)}</p>
-<p class="p1">#sync-bar.ok{display:block;background:rgba(16,185,129,.12);color:var(--green)}</p>
-<p class="p1">#app{display:none;padding-bottom:80px}</p>
-<p class="p1">#app.active{display:block}</p>
-<p class="p1">.top-bar{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 0}</p>
-<p class="p1">.top-bar-obra{font-size:11px;color:var(--ts);cursor:pointer;display:flex;align-items:center;gap:4px}</p>
-<p class="p1">.tab-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#0D0D14;border-top:.5px solid var(--border);display:flex;z-index:100;padding:8px 0 max(16px,env(safe-area-inset-bottom))}</p>
-<p class="p1">.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;opacity:.4;transition:.2s}</p>
-<p class="p1">.tab.active{opacity:1;color:var(--accent)}</p>
-<p class="p1">.tab svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}</p>
-<p class="p1">.tab span{font-size:9px;font-weight:500}</p>
-<p class="p1">.screen{display:none;padding:0 16px}</p>
-<p class="p1">.screen.active{display:block}</p>
-<p class="p1">.page-header{padding:12px 0 8px}</p>
-<p class="p1">.card{background:var(--surf);border-radius:14px;border:.5px solid var(--border);padding:14px;margin-bottom:10px}</p>
-<p class="p1">.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}</p>
-<p class="p1">.metric-card{background:var(--surf);border-radius:12px;border:.5px solid var(--border);padding:12px}</p>
-<p class="p1">.metric-label{font-size:10px;color:var(--ts);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}</p>
-<p class="p1">.metric-value{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}</p>
-<p class="p1">.metric-sub{font-size:9px;color:var(--tt);margin-top:2px}</p>
-<p class="p1">.span2{grid-column:span 2}</p>
-<p class="p1">.progress-track{height:4px;background:var(--surf2);border-radius:2px;overflow:hidden;margin-top:6px}</p>
-<p class="p1">.progress-fill{height:100%;border-radius:2px;transition:width .3s}</p>
-<p class="p1">.badge{display:inline-flex;align-items:center;font-size:10px;font-weight:500;padding:3px 8px;border-radius:20px}</p>
-<p class="p1">.section-title{font-size:10px;font-weight:500;color:var(--ts);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}</p>
-<p class="p1">.mov-row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surf);border-radius:12px;border:.5px solid var(--border);margin-bottom:6px;cursor:pointer}</p>
-<p class="p1">.mov-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}</p>
-<p class="p1">.mov-info{flex:1;min-width:0}</p>
-<p class="p1">.mov-title{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</p>
-<p class="p1">.mov-sub{font-size:10px;color:var(--ts);margin-top:1px}</p>
-<p class="p1">.mov-amount{font-size:12px;font-weight:600;white-space:nowrap}</p>
-<p class="p1">.form-card{background:var(--surf);border-radius:14px;border:.5px solid var(--border);padding:14px;margin-bottom:10px}</p>
-<p class="p1">.form-group{margin-bottom:12px}</p>
-<p class="p1">.form-label{font-size:9px;font-weight:500;color:var(--tt);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;display:block}</p>
-<p class="p1">.form-input{width:100%;background:var(--surf2);border:.5px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--tp);font-size:14px;outline:none;transition:.2s}</p>
-<p class="p1">.form-input:focus{border-color:var(--accent)}</p>
-<p class="p1">.form-input.big{font-size:26px;font-weight:700}</p>
-<p class="p1">select.form-input{appearance:none;cursor:pointer}</p>
-<p class="p1">.chip-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}</p>
-<p class="p1">.chip{padding:6px 12px;border-radius:20px;font-size:11px;font-weight:500;cursor:pointer;border:.5px solid var(--border);background:var(--surf2);color:var(--ts);transition:.15s;user-select:none}</p>
-<p class="p1">.chip.selected{background:rgba(99,102,241,.15);color:var(--accent);border-color:var(--accent)}</p>
-<p class="p1">.btn{width:100%;padding:14px;border-radius:14px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:.2s;margin-bottom:2px}</p>
-<p class="p1">.btn-primary{background:var(--accent);color:#fff}</p>
-<p class="p1">.btn-danger{background:rgba(239,68,68,.15);color:var(--red);margin-top:8px}</p>
-<p class="p1">.fab{position:fixed;bottom:90px;right:max(16px,calc(50vw - 240px + 16px));width:50px;height:50px;border-radius:25px;background:var(--accent);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;box-shadow:0 0 0 8px rgba(99,102,241,.15);z-index:99}</p>
-<p class="p1">.fab:active{transform:scale(.94)}</p>
-<p class="p1">.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:none;align-items:flex-end;justify-content:center}</p>
-<p class="p1">.modal-overlay.open{display:flex}</p>
-<p class="p1">.modal{background:var(--surf);border-radius:20px 20px 0 0;padding:20px 16px max(24px,env(safe-area-inset-bottom));width:100%;max-width:480px;max-height:92vh;overflow-y:auto}</p>
-<p class="p1">.modal-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px}</p>
-<p class="p1">.modal-title{font-size:16px;font-weight:700;margin-bottom:16px}</p>
-<p class="p1">.etapa-row{display:flex;gap:12px}</p>
-<p class="p1">.etapa-line{display:flex;flex-direction:column;align-items:center}</p>
-<p class="p1">.etapa-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;font-weight:700}</p>
-<p class="p1">.etapa-connector{flex:1;width:1.5px;background:var(--border);min-height:40px;margin-top:4px}</p>
-<p class="p1">.etapa-content{flex:1;padding-top:2px;padding-bottom:20px;cursor:pointer}</p>
-<p class="p1">.empty{text-align:center;padding:48px 16px;color:var(--ts)}</p>
-<p class="p1">.empty-icon{font-size:40px;margin-bottom:12px}</p>
-<p class="p1">.empty p{font-size:13px;line-height:1.6}</p>
-<p class="p1">.filter-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none;margin-bottom:12px}</p>
-<p class="p1">.filter-row::-webkit-scrollbar{display:none}</p>
-<p class="p1">.filter-chip{padding:6px 14px;border-radius:20px;font-size:11px;font-weight:500;cursor:pointer;border:.5px solid var(--border);background:var(--surf);color:var(--ts);white-space:nowrap;flex-shrink:0}</p>
-<p class="p1">.filter-chip.active{background:rgba(99,102,241,.15);color:var(--accent);border-color:var(--accent)}</p>
-<p class="p1">.search-input{width:100%;background:var(--surf);border:.5px solid var(--border);border-radius:12px;padding:10px 14px;color:var(--tp);font-size:13px;outline:none;margin-bottom:12px}</p>
-<p class="p1">.search-input:focus{border-color:var(--accent)}</p>
-<p class="p1">.summary-bar{background:var(--surf);border-radius:12px;border:.5px solid var(--border);padding:12px 14px;display:flex;justify-content:space-between;margin-bottom:10px}</p>
-<p class="p1">.sum-item{text-align:center}</p>
-<p class="p1">.sum-val{font-size:14px;font-weight:700}</p>
-<p class="p1">.sum-label{font-size:9px;color:var(--ts);margin-top:1px}</p>
-<p class="p1">.chart-wrap{position:relative;width:100%;height:140px;margin-top:8px}</p>
-<p class="p1">.mat-row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surf);border-radius:12px;border:.5px solid var(--border);margin-bottom:6px;cursor:pointer}</p>
-<p class="p1">.mat-icon{width:34px;height:34px;border-radius:9px;background:rgba(20,184,166,.12);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}</p>
-<p class="p1">.mat-info{flex:1;min-width:0}</p>
-<p class="p1">.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}</p>
-<p class="p1">&lt;/style&gt;</p>
-<p class="p1">&lt;/head&gt;</p>
-<p class="p1">&lt;body&gt;</p>
-<p class="p2"><br></p>
-<p class="p1">&lt;div id="loading-screen"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div style="font-size:48px"&gt;🏗️&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="spinner"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;p&gt;Cargando ObraControl...&lt;/p&gt;</p>
-<p class="p1">&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1">&lt;div id="auth-screen"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="auth-box"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="auth-logo"&gt;🏗️&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="auth-title"&gt;ObraControl&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="auth-sub"&gt;Gestioná tu obra desde cualquier lugar&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="auth-tabs"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')"&gt;Ingresar&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="auth-tab" id="tab-register" onclick="switchAuthTab('register')"&gt;Registrarse&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="auth-error" id="auth-error"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-card" style="margin-bottom:10px"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="form-group" id="auth-nombre-group" style="display:none"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;label class="form-label"&gt;Nombre&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;input class="form-input" id="auth-nombre" placeholder="Tu nombre"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="form-group"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;label class="form-label"&gt;Email&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;input class="form-input" id="auth-email" type="email" placeholder="tu@email.com"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="form-group" style="margin-bottom:0"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;label class="form-label"&gt;Contraseña&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;input class="form-input" id="auth-pass" type="password" placeholder="Mínimo 6 caracteres"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;button class="btn btn-primary" id="auth-btn" onclick="doAuth()"&gt;Ingresar&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div style="text-align:center;margin-top:12px;font-size:12px;color:var(--ts)" id="auth-switch-text"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>¿No tenés cuenta? &lt;span style="color:var(--accent);cursor:pointer" onclick="switchAuthTab('register')"&gt;Registrate&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p1">&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1">&lt;div id="obras-screen"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="obras-header"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style="font-size:11px;color:var(--ts);margin-bottom:2px"&gt;Bienvenido&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;h1 id="obras-username"&gt;Mis Obras&lt;/h1&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;button onclick="doLogout()" style="background:var(--surf2);border:.5px solid var(--border);color:var(--ts);padding:7px 14px;border-radius:20px;font-size:11px;cursor:pointer"&gt;Salir&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="new-obra-btn" onclick="openModalNuevaObra()"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="new-obra-plus"&gt;+&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style="font-size:14px;font-weight:600;color:var(--accent)"&gt;Nueva obra&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style="font-size:11px;color:var(--ts);margin-top:2px"&gt;Crear proyecto nuevo&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="obras-list"&gt;&lt;/div&gt;</p>
-<p class="p1">&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1">&lt;div id="sync-bar"&gt;&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1">&lt;div id="app"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="top-bar"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="top-bar-obra" onclick="volverAObras()"&gt;← &lt;span id="top-obra-nombre"&gt;Mi Obra&lt;/span&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;button onclick="openConfig()" style="background:transparent;border:none;color:var(--ts);font-size:18px;cursor:pointer;padding:4px"&gt;⚙️&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="s-dashboard" class="screen active" style="padding-top:4px"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="page-header"&gt;&lt;h1 id="obra-nombre-header"&gt;ObraControl&lt;/h1&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="dashboard-content"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="s-gastos" class="screen"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="page-header"&gt;&lt;h1&gt;Gastos&lt;/h1&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;input class="search-input" id="gasto-search" placeholder="🔍<span class="Apple-converted-space">  </span>Buscar gastos..." oninput="renderGastos()"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="filter-row" id="gasto-filters"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="gastos-list"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="s-rubros" class="screen"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="page-header"&gt;&lt;h1&gt;Rubros&lt;/h1&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="rubros-list"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="s-materiales" class="screen"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="page-header"&gt;&lt;h1&gt;Materiales&lt;/h1&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;input class="search-input" id="mat-search" placeholder="🔍<span class="Apple-converted-space">  </span>Buscar..." oninput="renderMateriales()"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="materiales-list"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="s-timeline" class="screen"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="page-header"&gt;&lt;h1&gt;Timeline&lt;/h1&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="timeline-content"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;nav class="tab-bar"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="tab active" onclick="nav('dashboard')" id="tab-dashboard"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;svg viewBox="0 0 24 24"&gt;&lt;rect x="3" y="3" width="7" height="7" rx="1"/&gt;&lt;rect x="14" y="3" width="7" height="7" rx="1"/&gt;&lt;rect x="3" y="14" width="7" height="7" rx="1"/&gt;&lt;rect x="14" y="14" width="7" height="7" rx="1"/&gt;&lt;/svg&gt;&lt;span&gt;Inicio&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="tab" onclick="nav('gastos')" id="tab-gastos"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;svg viewBox="0 0 24 24"&gt;&lt;path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/&gt;&lt;/svg&gt;&lt;span&gt;Gastos&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="tab" onclick="nav('rubros')" id="tab-rubros"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;svg viewBox="0 0 24 24"&gt;&lt;path d="M12 2L2 7l10 5 10-5-10-5z"/&gt;&lt;path d="M2 17l10 5 10-5"/&gt;&lt;path d="M2 12l10 5 10-5"/&gt;&lt;/svg&gt;&lt;span&gt;Rubros&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="tab" onclick="nav('materiales')" id="tab-materiales"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;svg viewBox="0 0 24 24"&gt;&lt;path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/&gt;&lt;/svg&gt;&lt;span&gt;Materiales&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="tab" onclick="nav('timeline')" id="tab-timeline"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;svg viewBox="0 0 24 24"&gt;&lt;line x1="8" y1="6" x2="21" y2="6"/&gt;&lt;line x1="8" y1="12" x2="21" y2="12"/&gt;&lt;line x1="8" y1="18" x2="21" y2="18"/&gt;&lt;line x1="3" y1="6" x2="3.01" y2="6"/&gt;&lt;line x1="3" y1="12" x2="3.01" y2="12"/&gt;&lt;line x1="3" y1="18" x2="3.01" y2="18"/&gt;&lt;/svg&gt;&lt;span&gt;Timeline&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/nav&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;button class="fab" onclick="openFab()"&gt;+&lt;/button&gt;</p>
-<p class="p1">&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1">&lt;!-- MODALES --&gt;</p>
-<p class="p1">&lt;div class="modal-overlay" id="modal-nueva-obra"&gt;&lt;div class="modal"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="modal-handle"&gt;&lt;/div&gt;&lt;div class="modal-title"&gt;Nueva Obra&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="form-card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group"&gt;&lt;label class="form-label"&gt;Nombre&lt;/label&gt;&lt;input class="form-input" id="no-nombre" placeholder="Ej: Casa Belgrano"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group"&gt;&lt;label class="form-label"&gt;Dirección (opcional)&lt;/label&gt;&lt;input class="form-input" id="no-dir" placeholder="Ej: Av. Belgrano 1234"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group" style="margin-bottom:0"&gt;&lt;label class="form-label"&gt;Presupuesto ($)&lt;/label&gt;&lt;input class="form-input" id="no-presup" type="number" placeholder="0" inputmode="decimal"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;button class="btn btn-primary" onclick="saveNuevaObra()"&gt;Crear obra&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;button class="btn" style="background:transparent;color:var(--ts)" onclick="closeModal('modal-nueva-obra')"&gt;Cancelar&lt;/button&gt;</p>
-<p class="p1">&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1">&lt;div class="modal-overlay" id="modal-config"&gt;&lt;div class="modal"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="modal-handle"&gt;&lt;/div&gt;&lt;div class="modal-title"&gt;Configurar Obra&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="form-card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group"&gt;&lt;label class="form-label"&gt;Nombre&lt;/label&gt;&lt;input class="form-input" id="cfg-nombre"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group"&gt;&lt;label class="form-label"&gt;Dirección&lt;/label&gt;&lt;input class="form-input" id="cfg-dir"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group" style="margin-bottom:0"&gt;&lt;label class="form-label"&gt;Presupuesto ($)&lt;/label&gt;&lt;input class="form-input" id="cfg-presup" type="number" inputmode="decimal"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;button class="btn btn-primary" onclick="saveConfig()"&gt;Guardar&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;button class="btn btn-danger" onclick="deleteObra()"&gt;Eliminar esta obra&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;button class="btn" style="background:transparent;color:var(--ts)" onclick="closeModal('modal-config')"&gt;Cancelar&lt;/button&gt;</p>
-<p class="p1">&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1">&lt;div class="modal-overlay" id="modal-gasto"&gt;&lt;div class="modal"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="modal-handle"&gt;&lt;/div&gt;&lt;div class="modal-title" id="modal-gasto-title"&gt;Nuevo Gasto&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="form-card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group"&gt;&lt;label class="form-label"&gt;Título&lt;/label&gt;&lt;input class="form-input" id="g-titulo" placeholder="Ej: Cemento Portland ×20"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group" style="margin-bottom:0"&gt;&lt;label class="form-label"&gt;Monto ($)&lt;/label&gt;&lt;input class="form-input big" id="g-monto" type="number" placeholder="0" inputmode="decimal"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="form-card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group"&gt;&lt;label class="form-label"&gt;Tipo&lt;/label&gt;&lt;div class="chip-row" id="g-tipo-chips"&gt;&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group" style="margin-bottom:0"&gt;&lt;label class="form-label"&gt;Rubro&lt;/label&gt;&lt;div class="chip-row" id="g-rubro-chips"&gt;&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="form-card"&gt;&lt;div class="two-col"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group" style="margin-bottom:0"&gt;&lt;label class="form-label"&gt;Fecha&lt;/label&gt;&lt;input class="form-input" id="g-fecha" type="date"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group" style="margin-bottom:0"&gt;&lt;label class="form-label"&gt;Proveedor&lt;/label&gt;&lt;input class="form-input" id="g-proveedor" placeholder="Opcional"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;button class="btn btn-primary" onclick="saveGasto()"&gt;Guardar gasto&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;button class="btn btn-danger" id="g-delete-btn" style="display:none" onclick="deleteGasto()"&gt;Eliminar gasto&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;button class="btn" style="background:transparent;color:var(--ts)" onclick="closeModal('modal-gasto')"&gt;Cancelar&lt;/button&gt;</p>
-<p class="p1">&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1">&lt;div class="modal-overlay" id="modal-stock"&gt;&lt;div class="modal"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="modal-handle"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div style="text-align:center;font-size:28px;margin-bottom:4px"&gt;📦&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="modal-title" style="text-align:center"&gt;¿Agregar al inventario?&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;p style="font-size:12px;color:var(--ts);text-align:center;margin:-8px 0 16px"&gt;El material se suma al stock automáticamente.&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="form-card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group"&gt;&lt;label class="form-label"&gt;Nombre&lt;/label&gt;&lt;input class="form-input" id="sk-nombre"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="two-col"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="form-group" style="margin-bottom:0"&gt;&lt;label class="form-label"&gt;Cantidad&lt;/label&gt;&lt;input class="form-input" id="sk-cantidad" type="number" placeholder="0" inputmode="decimal" oninput="calcSkTotal()"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="form-group" style="margin-bottom:0"&gt;&lt;label class="form-label"&gt;Unidad&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;select class="form-input" id="sk-unidad"&gt;&lt;option&gt;bolsa&lt;/option&gt;&lt;option&gt;kg&lt;/option&gt;&lt;option&gt;m²&lt;/option&gt;&lt;option&gt;m³&lt;/option&gt;&lt;option&gt;m lineal&lt;/option&gt;&lt;option&gt;rollo&lt;/option&gt;&lt;option&gt;unidad&lt;/option&gt;&lt;option&gt;litro&lt;/option&gt;&lt;option&gt;caja&lt;/option&gt;&lt;/select&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="form-card"&gt;&lt;div class="two-col"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group" style="margin-bottom:0"&gt;&lt;label class="form-label"&gt;Precio unitario ($)&lt;/label&gt;&lt;input class="form-input" id="sk-precio" type="number" placeholder="0" inputmode="decimal" oninput="calcSkTotal()"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group" style="margin-bottom:0"&gt;&lt;label class="form-label"&gt;Total&lt;/label&gt;&lt;div class="form-input" id="sk-total-preview" style="color:var(--green);font-weight:700"&gt;$0&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="form-card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group"&gt;&lt;label class="form-label"&gt;Proveedor&lt;/label&gt;&lt;input class="form-input" id="sk-proveedor" placeholder="Opcional"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group"&gt;&lt;label class="form-label"&gt;Rubro&lt;/label&gt;&lt;div class="chip-row" id="sk-rubro-chips"&gt;&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group" style="margin-bottom:0"&gt;&lt;label class="form-label"&gt;Estado&lt;/label&gt;&lt;div class="chip-row" id="sk-estado-chips"&gt;&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;button class="btn btn-primary" onclick="saveStock()"&gt;Agregar al inventario&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;button class="btn" style="background:transparent;color:var(--ts);margin-top:8px" onclick="skipStock()"&gt;Omitir&lt;/button&gt;</p>
-<p class="p1">&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1">&lt;div class="modal-overlay" id="modal-rubro"&gt;&lt;div class="modal"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="modal-handle"&gt;&lt;/div&gt;&lt;div class="modal-title"&gt;Nuevo Rubro&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="form-card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group"&gt;&lt;label class="form-label"&gt;Nombre&lt;/label&gt;&lt;input class="form-input" id="r-nombre" placeholder="Ej: Albañilería"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group"&gt;&lt;label class="form-label"&gt;Ícono&lt;/label&gt;&lt;div class="chip-row" id="r-icono-chips"&gt;&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group" style="margin-bottom:0"&gt;&lt;label class="form-label"&gt;Presupuesto estimado ($)&lt;/label&gt;&lt;input class="form-input" id="r-presupuesto" type="number" placeholder="0" inputmode="decimal"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;button class="btn btn-primary" onclick="saveRubro()"&gt;Guardar rubro&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;button class="btn" style="background:transparent;color:var(--ts)" onclick="closeModal('modal-rubro')"&gt;Cancelar&lt;/button&gt;</p>
-<p class="p1">&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1">&lt;div class="modal-overlay" id="modal-material"&gt;&lt;div class="modal"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="modal-handle"&gt;&lt;/div&gt;&lt;div class="modal-title" id="modal-mat-title"&gt;Nuevo Material&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="form-card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group"&gt;&lt;label class="form-label"&gt;Nombre&lt;/label&gt;&lt;input class="form-input" id="m-nombre" placeholder="Ej: Cemento Portland"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="two-col"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="form-group" style="margin-bottom:0"&gt;&lt;label class="form-label"&gt;Cantidad&lt;/label&gt;&lt;input class="form-input" id="m-cantidad" type="number" placeholder="0" inputmode="decimal"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="form-group" style="margin-bottom:0"&gt;&lt;label class="form-label"&gt;Unidad&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;select class="form-input" id="m-unidad"&gt;&lt;option&gt;bolsa&lt;/option&gt;&lt;option&gt;kg&lt;/option&gt;&lt;option&gt;m²&lt;/option&gt;&lt;option&gt;m³&lt;/option&gt;&lt;option&gt;m lineal&lt;/option&gt;&lt;option&gt;rollo&lt;/option&gt;&lt;option&gt;unidad&lt;/option&gt;&lt;option&gt;litro&lt;/option&gt;&lt;option&gt;caja&lt;/option&gt;&lt;/select&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="form-card"&gt;&lt;div class="two-col"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group" style="margin-bottom:0"&gt;&lt;label class="form-label"&gt;Precio unitario ($)&lt;/label&gt;&lt;input class="form-input" id="m-precio" type="number" placeholder="0" inputmode="decimal" oninput="calcMatTotal()"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group" style="margin-bottom:0"&gt;&lt;label class="form-label"&gt;Total&lt;/label&gt;&lt;div class="form-input" id="m-total-preview" style="color:var(--green);font-weight:700"&gt;$0&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="form-card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group"&gt;&lt;label class="form-label"&gt;Proveedor&lt;/label&gt;&lt;input class="form-input" id="m-proveedor" placeholder="Opcional"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group"&gt;&lt;label class="form-label"&gt;Rubro&lt;/label&gt;&lt;div class="chip-row" id="m-rubro-chips"&gt;&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group" style="margin-bottom:0"&gt;&lt;label class="form-label"&gt;Estado&lt;/label&gt;&lt;div class="chip-row" id="m-estado-chips"&gt;&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;button class="btn btn-primary" onclick="saveMaterial()"&gt;Guardar material&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;button class="btn btn-danger" id="m-delete-btn" style="display:none" onclick="deleteMaterial()"&gt;Eliminar material&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;button class="btn" style="background:transparent;color:var(--ts)" onclick="closeModal('modal-material')"&gt;Cancelar&lt;/button&gt;</p>
-<p class="p1">&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1">&lt;div class="modal-overlay" id="modal-etapa"&gt;&lt;div class="modal"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="modal-handle"&gt;&lt;/div&gt;&lt;div class="modal-title"&gt;Etapa&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="form-card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group"&gt;&lt;label class="form-label"&gt;Nombre&lt;/label&gt;&lt;input class="form-input" id="e-nombre" placeholder="Ej: Contrapiso"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="two-col"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="form-group" style="margin-bottom:0"&gt;&lt;label class="form-label"&gt;Inicio&lt;/label&gt;&lt;input class="form-input" id="e-inicio" type="date"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="form-group" style="margin-bottom:0"&gt;&lt;label class="form-label"&gt;Fin estimado&lt;/label&gt;&lt;input class="form-input" id="e-fin" type="date"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="form-card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="form-group" style="margin-bottom:0"&gt;&lt;label class="form-label"&gt;Progreso: &lt;span id="e-prog-val"&gt;0&lt;/span&gt;%&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;input type="range" min="0" max="100" value="0" id="e-progreso" step="5" oninput="document.getElementById('e-prog-val').textContent=this.value" style="width:100%;margin-top:8px;accent-color:var(--accent)"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;button class="btn btn-primary" onclick="saveEtapa()"&gt;Guardar etapa&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;button class="btn btn-danger" id="e-delete-btn" style="display:none" onclick="deleteEtapa()"&gt;Eliminar etapa&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;button class="btn" style="background:transparent;color:var(--ts)" onclick="closeModal('modal-etapa')"&gt;Cancelar&lt;/button&gt;</p>
-<p class="p1">&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1">&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"&gt;&lt;/script&gt;</p>
-<p class="p1">&lt;script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"&gt;&lt;/script&gt;</p>
-<p class="p1">&lt;script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"&gt;&lt;/script&gt;</p>
-<p class="p1">&lt;script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"&gt;&lt;/script&gt;</p>
-<p class="p1">&lt;script&gt;</p>
-<p class="p1">firebase.initializeApp({</p>
-<p class="p1"><span class="Apple-converted-space">  </span>apiKey:"AIzaSyBx-44Uf1LBkQitusHGF9sNMxjy3k8AxuQ",</p>
-<p class="p1"><span class="Apple-converted-space">  </span>authDomain:"gatos-casita-2473b.firebaseapp.com",</p>
-<p class="p1"><span class="Apple-converted-space">  </span>projectId:"gatos-casita-2473b",</p>
-<p class="p1"><span class="Apple-converted-space">  </span>storageBucket:"gatos-casita-2473b.firebasestorage.app",</p>
-<p class="p1"><span class="Apple-converted-space">  </span>messagingSenderId:"124725223268",</p>
-<p class="p1"><span class="Apple-converted-space">  </span>appId:"1:124725223268:web:cef88fa60a1ea64ac62471"</p>
-<p class="p1">});</p>
-<p class="p1">const auth=firebase.auth();</p>
-<p class="p1">const db=firebase.firestore();</p>
-<p class="p2"><br></p>
-<p class="p1">const TIPOS=[</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:'material',label:'Material',color:'#6366F1',bg:'rgba(99,102,241,.12)',emoji:'📦'},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:'manoDeObra',label:'Mano de Obra',color:'#F59E0B',bg:'rgba(245,158,11,.12)',emoji:'👷'},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:'alquiler',label:'Alquiler',color:'#3B82F6',bg:'rgba(59,130,246,.12)',emoji:'🏗️'},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:'herramientas',label:'Herramientas',color:'#A855F7',bg:'rgba(168,85,247,.12)',emoji:'🔧'},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:'transporte',label:'Transporte',color:'#14B8A6',bg:'rgba(20,184,166,.12)',emoji:'🚛'},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:'imprevisto',label:'Imprevisto',color:'#EF4444',bg:'rgba(239,68,68,.12)',emoji:'⚠️'},</p>
-<p class="p1">];</p>
-<p class="p1">const ICONOS_RUBRO=['🧱','💧','⚡','🔩','🪣','🪟','🏠','🪚','🔑','🛠️'];</p>
-<p class="p1">const MAT_ESTADOS=[</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:'disponible',label:'Disponible',color:'#10B981',bg:'rgba(16,185,129,.12)'},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:'pedido',label:'Pedido',color:'#F59E0B',bg:'rgba(245,158,11,.12)'},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:'agotado',label:'Agotado',color:'#EF4444',bg:'rgba(239,68,68,.12)'},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>{id:'exceso',label:'Exceso',color:'#6366F1',bg:'rgba(99,102,241,.12)'},</p>
-<p class="p1">];</p>
-<p class="p1">const ESTADO_ETAPA={</p>
-<p class="p1"><span class="Apple-converted-space">  </span>pendiente:{label:'Pendiente',color:'#4A4A5A',bg:'rgba(74,74,90,.15)'},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>enProgreso:{label:'En progreso',color:'#6366F1',bg:'rgba(99,102,241,.15)'},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>atrasada:{label:'Atrasada',color:'#EF4444',bg:'rgba(239,68,68,.15)'},</p>
-<p class="p1"><span class="Apple-converted-space">  </span>completada:{label:'Completada',color:'#10B981',bg:'rgba(16,185,129,.15)'},</p>
-<p class="p1">};</p>
-<p class="p2"><br></p>
-<p class="p1">let currentUser=null,currentObraId=null,currentObraData={};</p>
-<p class="p1">let gastos=[],rubros=[],materiales=[],etapas=[];</p>
-<p class="p1">let unsubs=[];</p>
-<p class="p1">let editingGastoId=null,editingMatId=null,editingEtapaId=null;</p>
-<p class="p1">let selectedTipo='all',selectedTipoForm='material';</p>
-<p class="p1">let selectedRubroForm=null,selectedRubroMat=null,selectedEstadoMat='disponible';</p>
-<p class="p1">let selectedIcono='🧱',pendingStockGasto=null;</p>
-<p class="p1">let authMode='login',weeklyChart=null,rubroChart=null,currentScreen='dashboard';</p>
-<p class="p2"><br></p>
-<p class="p1">const uid=()=&gt;Math.random().toString(36).slice(2)+Date.now().toString(36);</p>
-<p class="p1">const pesos=n=&gt;'$'+Math.round(+n||0).toLocaleString('es-AR');</p>
-<p class="p1">const today=()=&gt;new Date().toISOString().split('T')[0];</p>
-<p class="p1">const fmtDate=d=&gt;d?new Date(d+'T12:00:00').toLocaleDateString('es-AR',{day:'numeric',month:'short'}):'';</p>
-<p class="p1">const getTipo=id=&gt;TIPOS.find(t=&gt;t.id===id)||TIPOS[0];</p>
-<p class="p1">const getRubro=id=&gt;rubros.find(r=&gt;r.id===id);</p>
-<p class="p1">const getMatEstado=id=&gt;MAT_ESTADOS.find(e=&gt;e.id===id)||MAT_ESTADOS[0];</p>
-<p class="p2"><br></p>
-<p class="p1">function userCol(sub){return db.collection(`usuarios/${currentUser.uid}/obras/${currentObraId}/${sub}`)}</p>
-<p class="p1">function userDoc(sub,id){return db.doc(`usuarios/${currentUser.uid}/obras/${currentObraId}/${sub}/${id}`)}</p>
-<p class="p1">function obraRef(){return db.doc(`usuarios/${currentUser.uid}/obras/${currentObraId}`)}</p>
-<p class="p2"><br></p>
-<p class="p1">function syncBar(msg,type){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const b=document.getElementById('sync-bar');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>b.textContent=msg;b.className=type;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(type==='ok')setTimeout(()=&gt;{b.style.display='none';b.className=''},2000);</p>
-<p class="p1">}</p>
-<p class="p1">async function fbSet(sub,id,data){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>syncBar('Guardando…','syncing');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>try{await userDoc(sub,id).set({...data,_ts:firebase.firestore.FieldValue.serverTimestamp()});syncBar('✓ Guardado','ok')}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>catch(e){syncBar('Error: '+e.message,'error')}</p>
-<p class="p1">}</p>
-<p class="p1">async function fbDel(sub,id){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>syncBar('Eliminando…','syncing');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>try{await userDoc(sub,id).delete();syncBar('✓ Eliminado','ok')}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>catch(e){syncBar('Error: '+e.message,'error')}</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">// AUTH</p>
-<p class="p1">function switchAuthTab(mode){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>authMode=mode;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('tab-login').classList.toggle('active',mode==='login');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('tab-register').classList.toggle('active',mode==='register');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('auth-nombre-group').style.display=mode==='register'?'block':'none';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('auth-btn').textContent=mode==='login'?'Ingresar':'Crear cuenta';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('auth-switch-text').innerHTML=mode==='login'</p>
-<p class="p1"><span class="Apple-converted-space">    </span>?'¿No tenés cuenta? &lt;span style="color:var(--accent);cursor:pointer" onclick="switchAuthTab(\'register\')"&gt;Registrate&lt;/span&gt;'</p>
-<p class="p1"><span class="Apple-converted-space">    </span>:'¿Ya tenés cuenta? &lt;span style="color:var(--accent);cursor:pointer" onclick="switchAuthTab(\'login\')"&gt;Ingresá&lt;/span&gt;';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('auth-error').classList.remove('show');</p>
-<p class="p1">}</p>
-<p class="p1">async function doAuth(){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const email=document.getElementById('auth-email').value.trim();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const pass=document.getElementById('auth-pass').value;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const errEl=document.getElementById('auth-error');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>errEl.classList.remove('show');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(!email||!pass){errEl.textContent='Completá email y contraseña';errEl.classList.add('show');return;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('auth-btn').textContent='...';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>try{</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if(authMode==='register'){</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const nombre=document.getElementById('auth-nombre').value.trim()||'Usuario';</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const cred=await auth.createUserWithEmailAndPassword(email,pass);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>await cred.user.updateProfile({displayName:nombre});</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}else{</p>
-<p class="p1"><span class="Apple-converted-space">      </span>await auth.signInWithEmailAndPassword(email,pass);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}catch(e){</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const msgs={'auth/email-already-in-use':'Ese email ya está registrado.','auth/invalid-email':'Email inválido.','auth/weak-password':'Mínimo 6 caracteres.','auth/invalid-credential':'Email o contraseña incorrectos.','auth/user-not-found':'No existe esa cuenta.','auth/wrong-password':'Contraseña incorrecta.'};</p>
-<p class="p1"><span class="Apple-converted-space">    </span>errEl.textContent=msgs[e.code]||e.message;errEl.classList.add('show');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('auth-btn').textContent=authMode==='login'?'Ingresar':'Crear cuenta';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p1">}</p>
-<p class="p1">async function doLogout(){unsubs.forEach(u=&gt;u());unsubs=[];await auth.signOut()}</p>
-<p class="p2"><br></p>
-<p class="p1">auth.onAuthStateChanged(user=&gt;{</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('loading-screen').style.display='none';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(user){</p>
-<p class="p1"><span class="Apple-converted-space">    </span>currentUser=user;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('auth-screen').classList.remove('active');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('obras-username').textContent=user.displayName||'Mis Obras';</p>
-<p class="p1"><span class="Apple-converted-space">    </span>loadObras();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}else{</p>
-<p class="p1"><span class="Apple-converted-space">    </span>currentUser=null;currentObraId=null;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>unsubs.forEach(u=&gt;u());unsubs=[];</p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('app').classList.remove('active');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('obras-screen').classList.remove('active');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('auth-screen').classList.add('active');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>switchAuthTab('login');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p1">});</p>
-<p class="p2"><br></p>
-<p class="p1">// OBRAS</p>
-<p class="p1">async function loadObras(){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('obras-screen').classList.add('active');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('app').classList.remove('active');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const snap=await db.collection(`usuarios/${currentUser.uid}/obras`).get();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const obras=snap.docs.map(d=&gt;({id:d.id,...d.data()})).sort((a,b)=&gt;(a.nombre||'').localeCompare(b.nombre||''));</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const el=document.getElementById('obras-list');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(!obras.length){el.innerHTML=`&lt;div class="empty"&gt;&lt;div class="empty-icon"&gt;🏗️&lt;/div&gt;&lt;p&gt;Aún no tenés obras.&lt;br&gt;Creá la primera arriba.&lt;/p&gt;&lt;/div&gt;`;return;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>el.innerHTML=obras.map(o=&gt;`&lt;div class="obra-item" onclick="abrirObra('${o.id}','${(o.nombre||'').replace(/'/g,"\\'")}')"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="obra-item-icon"&gt;🏗️&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="obra-item-info"&gt;&lt;div class="obra-item-name"&gt;${o.nombre||'Sin nombre'}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="obra-item-meta"&gt;${o.direccion||'Sin dirección'}${o.presupuesto?' · Presup. '+pesos(o.presupuesto):''}&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div style="color:var(--tt);font-size:18px"&gt;›&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;`).join('');</p>
-<p class="p1">}</p>
-<p class="p1">function openModalNuevaObra(){document.getElementById('no-nombre').value='';document.getElementById('no-dir').value='';document.getElementById('no-presup').value='';openModal('modal-nueva-obra')}</p>
-<p class="p1">async function saveNuevaObra(){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const nombre=document.getElementById('no-nombre').value.trim();if(!nombre)return;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const id=uid();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>await db.collection(`usuarios/${currentUser.uid}/obras`).doc(id).set({nombre,direccion:document.getElementById('no-dir').value.trim()||'',presupuesto:+document.getElementById('no-presup').value||0,creadoEn:firebase.firestore.FieldValue.serverTimestamp()});</p>
-<p class="p1"><span class="Apple-converted-space">  </span>closeModal('modal-nueva-obra');loadObras();</p>
-<p class="p1">}</p>
-<p class="p1">function abrirObra(obraId,nombre){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>currentObraId=obraId;unsubs.forEach(u=&gt;u());unsubs=[];</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('obras-screen').classList.remove('active');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('app').classList.add('active');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('top-obra-nombre').textContent=nombre;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('obra-nombre-header').textContent=nombre;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>unsubs.push(db.doc(`usuarios/${currentUser.uid}/obras/${obraId}`).onSnapshot(snap=&gt;{</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if(snap.exists){currentObraData={...snap.data()};</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('top-obra-nombre').textContent=currentObraData.nombre||nombre;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('obra-nombre-header').textContent=currentObraData.nombre||nombre;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if(currentScreen==='dashboard')renderDashboard();}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}));</p>
-<p class="p1"><span class="Apple-converted-space">  </span>unsubs.push(userCol('gastos').onSnapshot(snap=&gt;{gastos=snap.docs.map(d=&gt;({id:d.id,...d.data()}));if(currentScreen==='gastos')renderGastos();if(currentScreen==='dashboard')renderDashboard();}));</p>
-<p class="p1"><span class="Apple-converted-space">  </span>unsubs.push(userCol('rubros').onSnapshot(snap=&gt;{rubros=snap.docs.map(d=&gt;({id:d.id,...d.data()}));if(currentScreen==='rubros')renderRubros();}));</p>
-<p class="p1"><span class="Apple-converted-space">  </span>unsubs.push(userCol('materiales').onSnapshot(snap=&gt;{materiales=snap.docs.map(d=&gt;({id:d.id,...d.data()}));if(currentScreen==='materiales')renderMateriales();}));</p>
-<p class="p1"><span class="Apple-converted-space">  </span>unsubs.push(userCol('etapas').onSnapshot(snap=&gt;{etapas=snap.docs.map(d=&gt;({id:d.id,...d.data()}));if(currentScreen==='timeline')renderTimeline();}));</p>
-<p class="p1"><span class="Apple-converted-space">  </span>nav('dashboard');</p>
-<p class="p1">}</p>
-<p class="p1">function volverAObras(){unsubs.forEach(u=&gt;u());unsubs=[];gastos=[];rubros=[];materiales=[];etapas=[];currentObraId=null;document.getElementById('app').classList.remove('active');loadObras()}</p>
-<p class="p2"><br></p>
-<p class="p1">// CONFIG</p>
-<p class="p1">function openConfig(){document.getElementById('cfg-nombre').value=currentObraData.nombre||'';document.getElementById('cfg-dir').value=currentObraData.direccion||'';document.getElementById('cfg-presup').value=currentObraData.presupuesto||'';openModal('modal-config')}</p>
-<p class="p1">async function saveConfig(){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const data={nombre:document.getElementById('cfg-nombre').value.trim()||'Mi Obra',direccion:document.getElementById('cfg-dir').value.trim()||'',presupuesto:+document.getElementById('cfg-presup').value||0};</p>
-<p class="p1"><span class="Apple-converted-space">  </span>syncBar('Guardando…','syncing');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>try{await obraRef().set(data,{merge:true});syncBar('✓ Guardado','ok')}catch(e){syncBar('Error: '+e.message,'error')}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>closeModal('modal-config');</p>
-<p class="p1">}</p>
-<p class="p1">async function deleteObra(){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(!confirm('¿Eliminar esta obra y todos sus datos?'))return;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>closeModal('modal-config');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>for(const sub of['gastos','rubros','materiales','etapas']){</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const snap=await userCol(sub).get();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const batch=db.batch();snap.docs.forEach(d=&gt;batch.delete(d.ref));await batch.commit();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>await obraRef().delete();volverAObras();</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">// NAV</p>
-<p class="p1">function nav(s){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.querySelectorAll('.screen').forEach(el=&gt;el.classList.remove('active'));</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.querySelectorAll('.tab').forEach(el=&gt;el.classList.remove('active'));</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('s-'+s).classList.add('active');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('tab-'+s).classList.add('active');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>currentScreen=s;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(s==='dashboard')renderDashboard();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(s==='gastos')renderGastos();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(s==='rubros')renderRubros();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(s==='materiales')renderMateriales();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(s==='timeline')renderTimeline();</p>
-<p class="p1">}</p>
-<p class="p1">function openFab(){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(currentScreen==='dashboard'||currentScreen==='gastos')openModalGasto();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>else if(currentScreen==='rubros')openModalRubro();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>else if(currentScreen==='materiales')openModalMaterial();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>else if(currentScreen==='timeline')openModalEtapa();</p>
-<p class="p1">}</p>
-<p class="p1">function openModal(id){document.getElementById(id).classList.add('open')}</p>
-<p class="p1">function closeModal(id){document.getElementById(id).classList.remove('open')}</p>
-<p class="p1">document.querySelectorAll('.modal-overlay').forEach(el=&gt;{el.addEventListener('click',e=&gt;{if(e.target===el)el.classList.remove('open')})});</p>
-<p class="p2"><br></p>
-<p class="p1">// DASHBOARD</p>
-<p class="p1">function gastoTotal(){return gastos.reduce((a,g)=&gt;a+(+g.monto||0),0)}</p>
-<p class="p1">function gastoSemanal(){const d=new Date();d.setDate(d.getDate()-7);return gastos.filter(g=&gt;new Date(g.fecha+'T12:00:00')&gt;=d).reduce((a,g)=&gt;a+(+g.monto||0),0)}</p>
-<p class="p1">function avanceObra(){if(!etapas.length)return 0;return Math.round(etapas.reduce((a,e)=&gt;a+(+e.progreso||0),0)/etapas.length)}</p>
-<p class="p1">function estadoEtapa(e){if(+e.progreso===100)return 'completada';if(e.fechaFin&amp;&amp;new Date(e.fechaFin+'T12:00:00')&lt;new Date()&amp;&amp;+e.progreso&lt;100)return 'atrasada';return +e.progreso&gt;0?'enProgreso':'pendiente'}</p>
-<p class="p1">function getWeeksData(n=8){const weeks=[];for(let i=n-1;i&gt;=0;i--){const end=new Date();end.setDate(end.getDate()-i*7);end.setHours(23,59,59);const start=new Date(end);start.setDate(start.getDate()-6);start.setHours(0,0,0);const total=gastos.filter(g=&gt;{const d=new Date(g.fecha+'T12:00:00');return d&gt;=start&amp;&amp;d&lt;=end}).reduce((a,g)=&gt;a+(+g.monto||0),0);weeks.push({label:start.toLocaleDateString('es-AR',{day:'numeric',month:'short'}),total});}return weeks}</p>
-<p class="p2"><br></p>
-<p class="p1">function renderDashboard(){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(!currentObraId)return;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const total=gastoTotal(),semanal=gastoSemanal(),avance=avanceObra();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const tareasActivas=etapas.filter(e=&gt;estadoEtapa(e)==='enProgreso').length;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const presup=+currentObraData.presupuesto||0,pct=presup&gt;0?Math.min(Math.round(total/presup*100),100):0;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const gpRubro=rubros.map(r=&gt;({nombre:r.nombre,icono:r.icono,total:gastos.filter(g=&gt;g.rubroId===r.id).reduce((a,g)=&gt;a+(+g.monto||0),0)})).filter(r=&gt;r.total&gt;0).sort((a,b)=&gt;b.total-a.total).slice(0,6);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const totalMat=materiales.reduce((a,m)=&gt;a+((+m.cantidad||0)*(+m.precio||0)),0);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const ultimos=[...gastos].sort((a,b)=&gt;new Date(b.fecha)-new Date(a.fecha)).slice(0,4);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('dashboard-content').innerHTML=`</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="metric-grid"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="metric-card span2"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div style="display:flex;justify-content:space-between;align-items:center"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div&gt;&lt;div class="metric-label"&gt;Gasto total acumulado&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="metric-value" style="font-size:24px"&gt;${pesos(total)}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>${presup&gt;0?`&lt;div class="metric-sub"&gt;${pct}% del presupuesto · ${pesos(presup-total)} restante&lt;/div&gt;`:`&lt;div class="metric-sub" style="cursor:pointer;color:var(--accent)" onclick="openConfig()"&gt;+ Configurar presupuesto&lt;/div&gt;`}</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>${presup&gt;0?`&lt;svg width="54" height="54" viewBox="0 0 54 54"&gt;&lt;circle cx="27" cy="27" r="22" fill="none" stroke="var(--surf2)" stroke-width="5"/&gt;&lt;circle cx="27" cy="27" r="22" fill="none" stroke="var(--accent)" stroke-width="5" stroke-dasharray="${(2*Math.PI*22).toFixed(2)}" stroke-dashoffset="${(2*Math.PI*22*(1-pct/100)).toFixed(2)}" stroke-linecap="round" transform="rotate(-90 27 27)"/&gt;&lt;text x="27" y="31" text-anchor="middle" font-size="11" fill="var(--tp)" font-weight="700"&gt;${pct}%&lt;/text&gt;&lt;/svg&gt;`:''}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>${presup&gt;0?`&lt;div class="progress-track" style="margin-top:10px"&gt;&lt;div class="progress-fill" style="width:${pct}%;background:var(--accent)"&gt;&lt;/div&gt;&lt;/div&gt;`:''}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="metric-card"&gt;&lt;div class="metric-label"&gt;Esta semana&lt;/div&gt;&lt;div class="metric-value" style="color:var(--green)"&gt;${pesos(semanal)}&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="metric-card"&gt;&lt;div class="metric-label"&gt;Avance&lt;/div&gt;&lt;div class="metric-value" style="color:var(--accent)"&gt;${avance}%&lt;/div&gt;&lt;div class="metric-sub"&gt;${tareasActivas} activa${tareasActivas!==1?'s':''}&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="metric-card"&gt;&lt;div class="metric-label"&gt;Materiales&lt;/div&gt;&lt;div class="metric-value" style="color:var(--amber);font-size:16px"&gt;${pesos(totalMat)}&lt;/div&gt;&lt;div class="metric-sub"&gt;${materiales.length} ítems&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="metric-card"&gt;&lt;div class="metric-label"&gt;Rubros&lt;/div&gt;&lt;div class="metric-value"&gt;${rubros.length}&lt;/div&gt;&lt;div class="metric-sub"&gt;${gpRubro.length} con gastos&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="card"&gt;&lt;div class="section-title"&gt;Evolución semanal&lt;/div&gt;&lt;div class="chart-wrap"&gt;&lt;canvas id="chart-weekly"&gt;&lt;/canvas&gt;&lt;/div&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>${gpRubro.length?`&lt;div class="card"&gt;&lt;div class="section-title"&gt;Distribución por rubro&lt;/div&gt;&lt;div class="chart-wrap"&gt;&lt;canvas id="chart-rubros"&gt;&lt;/canvas&gt;&lt;/div&gt;&lt;/div&gt;`:''}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="section-title" style="margin-top:4px"&gt;Últimos movimientos&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>${ultimos.length?ultimos.map(g=&gt;movRow(g)).join(''):`&lt;div class="empty"&gt;&lt;div class="empty-icon"&gt;💸&lt;/div&gt;&lt;p&gt;Sin gastos aún.&lt;br&gt;Tocá + para agregar.&lt;/p&gt;&lt;/div&gt;`}`;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>requestAnimationFrame(()=&gt;{renderWeeklyChart();if(gpRubro.length)renderRubroChart(gpRubro)});</p>
-<p class="p1">}</p>
-<p class="p1">function renderWeeklyChart(){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const el=document.getElementById('chart-weekly');if(!el)return;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(weeklyChart){weeklyChart.destroy();weeklyChart=null}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const weeks=getWeeksData(8);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>weeklyChart=new Chart(el,{type:'bar',data:{labels:weeks.map(w=&gt;w.label),datasets:[{label:'Gastos',data:weeks.map(w=&gt;w.total),backgroundColor:'rgba(99,102,241,0.5)',borderColor:'rgba(99,102,241,0.9)',borderWidth:1.5,borderRadius:4},{label:'Tendencia',data:weeks.map(w=&gt;w.total),type:'line',borderColor:'rgba(16,185,129,0.8)',backgroundColor:'rgba(16,185,129,0.08)',borderWidth:2,pointRadius:3,pointBackgroundColor:'#10B981',fill:true,tension:0.4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#1C1C24',titleColor:'#8B8B9E',bodyColor:'#F1F1F3',borderColor:'#2A2A38',borderWidth:1,callbacks:{label:ctx=&gt;' '+pesos(ctx.parsed.y)}}},scales:{x:{grid:{color:'rgba(42,42,56,0.6)'},ticks:{color:'#4A4A5A',font:{size:9}}},y:{grid:{color:'rgba(42,42,56,0.6)'},ticks:{color:'#4A4A5A',font:{size:9},callback:v=&gt;pesos(v)},beginAtZero:true}}}});</p>
-<p class="p1">}</p>
-<p class="p1">function renderRubroChart(data){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const el=document.getElementById('chart-rubros');if(!el)return;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(rubroChart){rubroChart.destroy();rubroChart=null}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const colors=['#6366F1','#10B981','#F59E0B','#EF4444','#A855F7','#14B8A6'];</p>
-<p class="p1"><span class="Apple-converted-space">  </span>rubroChart=new Chart(el,{type:'doughnut',data:{labels:data.map(r=&gt;r.icono+' '+r.nombre),datasets:[{data:data.map(r=&gt;r.total),backgroundColor:colors.slice(0,data.length).map(c=&gt;c+'CC'),borderColor:colors.slice(0,data.length),borderWidth:1.5,hoverOffset:6}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{position:'right',labels:{color:'#8B8B9E',font:{size:10},boxWidth:10,padding:8}},tooltip:{backgroundColor:'#1C1C24',titleColor:'#F1F1F3',bodyColor:'#8B8B9E',borderColor:'#2A2A38',borderWidth:1,callbacks:{label:ctx=&gt;' '+pesos(ctx.parsed)}}}}});</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">// GASTOS</p>
-<p class="p1">function movRow(g){const t=getTipo(g.tipo),r=getRubro(g.rubroId);return`&lt;div class="mov-row" onclick="openEditGasto('${g.id}')"&gt;&lt;div class="mov-icon" style="background:${t.bg}"&gt;${t.emoji}&lt;/div&gt;&lt;div class="mov-info"&gt;&lt;div class="mov-title"&gt;${g.titulo}&lt;/div&gt;&lt;div class="mov-sub"&gt;${t.label}${r?' · '+r.nombre:''} · ${fmtDate(g.fecha)}&lt;/div&gt;&lt;/div&gt;&lt;div class="mov-amount" style="color:var(--red)"&gt;-${pesos(g.monto)}&lt;/div&gt;&lt;/div&gt;`}</p>
-<p class="p1">function renderGastos(){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('gasto-filters').innerHTML=`&lt;div class="filter-chip ${selectedTipo==='all'?'active':''}" onclick="setFiltroTipo('all')"&gt;Todos&lt;/div&gt;`+TIPOS.map(t=&gt;`&lt;div class="filter-chip ${selectedTipo===t.id?'active':''}" onclick="setFiltroTipo('${t.id}')"&gt;${t.emoji} ${t.label}&lt;/div&gt;`).join('');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const q=(document.getElementById('gasto-search')||{}).value||'';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>let lista=[...gastos].sort((a,b)=&gt;new Date(b.fecha)-new Date(a.fecha));</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(selectedTipo!=='all')lista=lista.filter(g=&gt;g.tipo===selectedTipo);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(q)lista=lista.filter(g=&gt;g.titulo.toLowerCase().includes(q.toLowerCase())||(g.proveedor||'').toLowerCase().includes(q.toLowerCase()));</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const total=lista.reduce((a,g)=&gt;a+(+g.monto||0),0);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('gastos-list').innerHTML=(lista.length?`&lt;div class="summary-bar"&gt;&lt;div class="sum-item"&gt;&lt;div class="sum-val"&gt;${lista.length}&lt;/div&gt;&lt;div class="sum-label"&gt;gastos&lt;/div&gt;&lt;/div&gt;&lt;div class="sum-item"&gt;&lt;div class="sum-val" style="color:var(--red)"&gt;${pesos(total)}&lt;/div&gt;&lt;div class="sum-label"&gt;total&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;`:'')+( lista.length?lista.map(g=&gt;movRow(g)).join(''):`&lt;div class="empty"&gt;&lt;div class="empty-icon"&gt;💸&lt;/div&gt;&lt;p&gt;Sin gastos aún.&lt;/p&gt;&lt;/div&gt;`);</p>
-<p class="p1">}</p>
-<p class="p1">function setFiltroTipo(t){selectedTipo=t;renderGastos()}</p>
-<p class="p1">function openModalGasto(g=null){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>editingGastoId=g?g.id:null;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('modal-gasto-title').textContent=g?'Editar Gasto':'Nuevo Gasto';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('g-titulo').value=g?g.titulo:'';document.getElementById('g-monto').value=g?g.monto:'';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('g-fecha').value=g?g.fecha:today();document.getElementById('g-proveedor').value=g?g.proveedor||'':'';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>selectedTipoForm=g?g.tipo:'material';selectedRubroForm=g?g.rubroId:null;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('g-delete-btn').style.display=g?'block':'none';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>renderGastoChips();openModal('modal-gasto');</p>
-<p class="p1">}</p>
-<p class="p1">function openEditGasto(id){const g=gastos.find(x=&gt;x.id===id);if(g)openModalGasto(g)}</p>
-<p class="p1">function renderGastoChips(){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('g-tipo-chips').innerHTML=TIPOS.map(t=&gt;`&lt;div class="chip ${selectedTipoForm===t.id?'selected':''}" onclick="selectTipoForm('${t.id}')"&gt;${t.emoji} ${t.label}&lt;/div&gt;`).join('');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('g-rubro-chips').innerHTML=`&lt;div class="chip ${!selectedRubroForm?'selected':''}" onclick="selectRubroForm(null)"&gt;Sin rubro&lt;/div&gt;`+rubros.map(r=&gt;`&lt;div class="chip ${selectedRubroForm===r.id?'selected':''}" onclick="selectRubroForm('${r.id}')"&gt;${r.icono} ${r.nombre}&lt;/div&gt;`).join('');</p>
-<p class="p1">}</p>
-<p class="p1">function selectTipoForm(id){selectedTipoForm=id;renderGastoChips()}</p>
-<p class="p1">function selectRubroForm(id){selectedRubroForm=id;renderGastoChips()}</p>
-<p class="p1">async function saveGasto(){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const titulo=document.getElementById('g-titulo').value.trim();const monto=+document.getElementById('g-monto').value;if(!titulo||!monto)return;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const isNew=!editingGastoId,id=editingGastoId||uid();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const data={titulo,monto,fecha:document.getElementById('g-fecha').value,tipo:selectedTipoForm,rubroId:selectedRubroForm||null,proveedor:document.getElementById('g-proveedor').value.trim()||null};</p>
-<p class="p1"><span class="Apple-converted-space">  </span>await fbSet('gastos',id,data);closeModal('modal-gasto');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(isNew&amp;&amp;selectedTipoForm==='material'){pendingStockGasto={titulo,monto,rubroId:selectedRubroForm,proveedor:data.proveedor};setTimeout(()=&gt;openModalStock(),250);}</p>
-<p class="p1">}</p>
-<p class="p1">async function deleteGasto(){if(!confirm('¿Eliminar?'))return;await fbDel('gastos',editingGastoId);closeModal('modal-gasto')}</p>
-<p class="p2"><br></p>
-<p class="p1">// STOCK</p>
-<p class="p1">function openModalStock(){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const g=pendingStockGasto;if(!g)return;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('sk-nombre').value=g.titulo;document.getElementById('sk-precio').value='';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('sk-cantidad').value='';document.getElementById('sk-proveedor').value=g.proveedor||'';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('sk-total-preview').textContent='$0';document.getElementById('sk-unidad').selectedIndex=0;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>selectedEstadoMat='disponible';selectedRubroMat=g.rubroId||null;renderStockChips();openModal('modal-stock');</p>
-<p class="p1">}</p>
-<p class="p1">function renderStockChips(){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('sk-estado-chips').innerHTML=MAT_ESTADOS.map(e=&gt;`&lt;div class="chip ${selectedEstadoMat===e.id?'selected':''}" onclick="selSkEstado('${e.id}')" style="${selectedEstadoMat===e.id?'background:'+e.bg+';color:'+e.color+';border-color:'+e.color:''}"&gt;${e.label}&lt;/div&gt;`).join('');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('sk-rubro-chips').innerHTML=`&lt;div class="chip ${!selectedRubroMat?'selected':''}" onclick="selSkRubro(null)"&gt;Sin rubro&lt;/div&gt;`+rubros.map(r=&gt;`&lt;div class="chip ${selectedRubroMat===r.id?'selected':''}" onclick="selSkRubro('${r.id}')"&gt;${r.icono} ${r.nombre}&lt;/div&gt;`).join('');</p>
-<p class="p1">}</p>
-<p class="p1">function selSkEstado(id){selectedEstadoMat=id;renderStockChips()}</p>
-<p class="p1">function selSkRubro(id){selectedRubroMat=id;renderStockChips()}</p>
-<p class="p1">function calcSkTotal(){document.getElementById('sk-total-preview').textContent=pesos((+document.getElementById('sk-cantidad').value||0)*(+document.getElementById('sk-precio').value||0))}</p>
-<p class="p1">async function saveStock(){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const nombre=document.getElementById('sk-nombre').value.trim(),cantidad=+document.getElementById('sk-cantidad').value;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(!nombre||!cantidad){closeModal('modal-stock');return;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>await fbSet('materiales',uid(),{nombre,cantidad,unidad:document.getElementById('sk-unidad').value,precio:+document.getElementById('sk-precio').value||0,proveedor:document.getElementById('sk-proveedor').value.trim()||null,rubroId:selectedRubroMat,estado:selectedEstadoMat});</p>
-<p class="p1"><span class="Apple-converted-space">  </span>pendingStockGasto=null;closeModal('modal-stock');</p>
-<p class="p1">}</p>
-<p class="p1">function skipStock(){pendingStockGasto=null;closeModal('modal-stock')}</p>
-<p class="p2"><br></p>
-<p class="p1">// RUBROS</p>
-<p class="p1">function renderRubros(){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const el=document.getElementById('rubros-list');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(!rubros.length){el.innerHTML=`&lt;div class="empty"&gt;&lt;div class="empty-icon"&gt;📦&lt;/div&gt;&lt;p&gt;Sin rubros aún.&lt;/p&gt;&lt;/div&gt;`;return;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>el.innerHTML=rubros.map(r=&gt;{const gastosR=gastos.filter(g=&gt;g.rubroId===r.id);const total=gastosR.reduce((a,g)=&gt;a+(+g.monto||0),0);const presup=+r.presupuesto||0,pct=presup&gt;0?Math.min(Math.round(total/presup*100),100):0;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>return`&lt;div class="card"&gt;&lt;div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"&gt;&lt;div style="display:flex;align-items:center;gap:8px"&gt;&lt;span style="font-size:20px"&gt;${r.icono}&lt;/span&gt;&lt;span style="font-size:14px;font-weight:600"&gt;${r.nombre}&lt;/span&gt;&lt;/div&gt;&lt;span style="font-size:13px;font-weight:700;color:var(--red)"&gt;${pesos(total)}&lt;/span&gt;&lt;/div&gt;${presup&gt;0?`&lt;div style="display:flex;justify-content:space-between;font-size:10px;color:var(--tt);margin-bottom:5px"&gt;&lt;span&gt;Gastado: ${pesos(total)}&lt;/span&gt;&lt;span&gt;Presup: ${pesos(presup)}&lt;/span&gt;&lt;/div&gt;&lt;div class="progress-track"&gt;&lt;div class="progress-fill" style="width:${pct}%;background:${pct&gt;100?'var(--red)':'var(--accent)'}"&gt;&lt;/div&gt;&lt;/div&gt;&lt;div style="font-size:9px;color:var(--tt);margin-top:3px;text-align:right"&gt;${pct}% usado&lt;/div&gt;`:''}&lt;/div&gt;`;}).join('');</p>
-<p class="p1">}</p>
-<p class="p1">function openModalRubro(){document.getElementById('r-nombre').value='';document.getElementById('r-presupuesto').value='';selectedIcono=ICONOS_RUBRO[0];document.getElementById('r-icono-chips').innerHTML=ICONOS_RUBRO.map(ic=&gt;`&lt;div class="chip ${selectedIcono===ic?'selected':''}" onclick="selectIcono('${ic}')"&gt;${ic}&lt;/div&gt;`).join('');openModal('modal-rubro')}</p>
-<p class="p1">function selectIcono(ic){selectedIcono=ic;document.querySelectorAll('#r-icono-chips .chip').forEach(c=&gt;{c.classList.toggle('selected',c.textContent===ic)})}</p>
-<p class="p1">async function saveRubro(){const nombre=document.getElementById('r-nombre').value.trim();if(!nombre)return;await fbSet('rubros',uid(),{nombre,icono:selectedIcono,presupuesto:+document.getElementById('r-presupuesto').value||0});closeModal('modal-rubro')}</p>
-<p class="p2"><br></p>
-<p class="p1">// MATERIALES</p>
-<p class="p1">function renderMateriales(){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const q=(document.getElementById('mat-search')||{}).value||'';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>let lista=[...materiales].sort((a,b)=&gt;a.nombre.localeCompare(b.nombre));</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(q)lista=lista.filter(m=&gt;m.nombre.toLowerCase().includes(q.toLowerCase())||(m.proveedor||'').toLowerCase().includes(q.toLowerCase()));</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const totalInv=materiales.reduce((a,m)=&gt;a+((+m.cantidad||0)*(+m.precio||0)),0);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('materiales-list').innerHTML=</p>
-<p class="p1"><span class="Apple-converted-space">    </span>(materiales.length?`&lt;div class="summary-bar"&gt;&lt;div class="sum-item"&gt;&lt;div class="sum-val"&gt;${materiales.length}&lt;/div&gt;&lt;div class="sum-label"&gt;ítems&lt;/div&gt;&lt;/div&gt;&lt;div class="sum-item"&gt;&lt;div class="sum-val" style="color:var(--amber)"&gt;${pesos(totalInv)}&lt;/div&gt;&lt;div class="sum-label"&gt;invertido&lt;/div&gt;&lt;/div&gt;&lt;div class="sum-item"&gt;&lt;div class="sum-val" style="color:var(--red)"&gt;${materiales.filter(m=&gt;m.estado==='agotado').length}&lt;/div&gt;&lt;div class="sum-label"&gt;agotados&lt;/div&gt;&lt;/div&gt;&lt;div class="sum-item"&gt;&lt;div class="sum-val" style="color:var(--green)"&gt;${materiales.filter(m=&gt;m.estado==='pedido').length}&lt;/div&gt;&lt;div class="sum-label"&gt;pedidos&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;`:'')</p>
-<p class="p1"><span class="Apple-converted-space">    </span>+(lista.length?lista.map(m=&gt;{const est=getMatEstado(m.estado||'disponible'),r=getRubro(m.rubroId);return`&lt;div class="mat-row" onclick="openEditMaterial('${m.id}')"&gt;&lt;div class="mat-icon"&gt;📦&lt;/div&gt;&lt;div class="mat-info"&gt;&lt;div class="mat-name"&gt;${m.nombre}&lt;/div&gt;&lt;div class="mat-sub"&gt;${m.cantidad} ${m.unidad}${r?' · '+r.icono+' '+r.nombre:''}${m.proveedor?' · '+m.proveedor:''}&lt;/div&gt;&lt;div style="margin-top:4px"&gt;&lt;span class="badge" style="background:${est.bg};color:${est.color}"&gt;${est.label}&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div style="text-align:right"&gt;&lt;div style="font-size:12px;font-weight:600"&gt;${pesos((+m.cantidad||0)*(+m.precio||0))}&lt;/div&gt;&lt;div style="font-size:9px;color:var(--tt);margin-top:2px"&gt;${pesos(m.precio)} / ${m.unidad}&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;`}).join(''):`&lt;div class="empty"&gt;&lt;div class="empty-icon"&gt;📦&lt;/div&gt;&lt;p&gt;Sin materiales aún.&lt;/p&gt;&lt;/div&gt;`);</p>
-<p class="p1">}</p>
-<p class="p1">function calcMatTotal(){document.getElementById('m-total-preview').textContent=pesos((+document.getElementById('m-cantidad').value||0)*(+document.getElementById('m-precio').value||0))}</p>
-<p class="p1">function openModalMaterial(m=null){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>editingMatId=m?m.id:null;document.getElementById('modal-mat-title').textContent=m?'Editar Material':'Nuevo Material';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('m-nombre').value=m?m.nombre:'';document.getElementById('m-cantidad').value=m?m.cantidad:'';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('m-precio').value=m?m.precio:'';document.getElementById('m-proveedor').value=m?m.proveedor||'':'';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('m-total-preview').textContent=m?pesos((+m.cantidad||0)*(+m.precio||0)):'$0';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('m-delete-btn').style.display=m?'block':'none';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const us=document.getElementById('m-unidad');if(m&amp;&amp;m.unidad)[...us.options].forEach((o,i)=&gt;{if(o.value===m.unidad)us.selectedIndex=i});</p>
-<p class="p1"><span class="Apple-converted-space">  </span>selectedRubroMat=m?m.rubroId:null;selectedEstadoMat=m?m.estado||'disponible':'disponible';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>renderMatChips();openModal('modal-material');</p>
-<p class="p1">}</p>
-<p class="p1">function openEditMaterial(id){const m=materiales.find(x=&gt;x.id===id);if(m)openModalMaterial(m)}</p>
-<p class="p1">function renderMatChips(){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('m-rubro-chips').innerHTML=`&lt;div class="chip ${!selectedRubroMat?'selected':''}" onclick="selMatRubro(null)"&gt;Sin rubro&lt;/div&gt;`+rubros.map(r=&gt;`&lt;div class="chip ${selectedRubroMat===r.id?'selected':''}" onclick="selMatRubro('${r.id}')"&gt;${r.icono} ${r.nombre}&lt;/div&gt;`).join('');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('m-estado-chips').innerHTML=MAT_ESTADOS.map(e=&gt;`&lt;div class="chip ${selectedEstadoMat===e.id?'selected':''}" onclick="selMatEstado('${e.id}')" style="${selectedEstadoMat===e.id?'background:'+e.bg+';color:'+e.color+';border-color:'+e.color:''}"&gt;${e.label}&lt;/div&gt;`).join('');</p>
-<p class="p1">}</p>
-<p class="p1">function selMatRubro(id){selectedRubroMat=id;renderMatChips()}</p>
-<p class="p1">function selMatEstado(id){selectedEstadoMat=id;renderMatChips()}</p>
-<p class="p1">async function saveMaterial(){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const nombre=document.getElementById('m-nombre').value.trim();if(!nombre)return;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const id=editingMatId||uid();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>await fbSet('materiales',id,{nombre,cantidad:+document.getElementById('m-cantidad').value||0,unidad:document.getElementById('m-unidad').value,precio:+document.getElementById('m-precio').value||0,proveedor:document.getElementById('m-proveedor').value.trim()||null,rubroId:selectedRubroMat,estado:selectedEstadoMat});</p>
-<p class="p1"><span class="Apple-converted-space">  </span>closeModal('modal-material');</p>
-<p class="p1">}</p>
-<p class="p1">async function deleteMaterial(){if(!confirm('¿Eliminar?'))return;await fbDel('materiales',editingMatId);closeModal('modal-material')}</p>
-<p class="p2"><br></p>
-<p class="p1">// TIMELINE</p>
-<p class="p1">function renderTimeline(){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const el=document.getElementById('timeline-content');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(!etapas.length){el.innerHTML=`&lt;div class="empty"&gt;&lt;div class="empty-icon"&gt;📅&lt;/div&gt;&lt;p&gt;Sin etapas aún.&lt;/p&gt;&lt;/div&gt;`;return;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const sorted=[...etapas].sort((a,b)=&gt;new Date(a.fechaInicio)-new Date(b.fechaInicio));</p>
-<p class="p1"><span class="Apple-converted-space">  </span>el.innerHTML=sorted.map((e,i)=&gt;{const est=estadoEtapa(e),cfg=ESTADO_ETAPA[est],isLast=i===sorted.length-1;const dot=est==='completada'?'✓':est==='atrasada'?'!':Math.round(+e.progreso||0)+'%';</p>
-<p class="p1"><span class="Apple-converted-space">    </span>return`&lt;div class="etapa-row"&gt;&lt;div class="etapa-line"&gt;&lt;div class="etapa-dot" style="background:${cfg.bg};color:${cfg.color}"&gt;${dot}&lt;/div&gt;${!isLast?'&lt;div class="etapa-connector"&gt;&lt;/div&gt;':''}&lt;/div&gt;&lt;div class="etapa-content" onclick="openEditEtapa('${e.id}')"&gt;&lt;div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:3px"&gt;&lt;div style="font-size:13px;font-weight:600"&gt;${e.nombre}&lt;/div&gt;&lt;span class="badge" style="background:${cfg.bg};color:${cfg.color};margin-left:8px;white-space:nowrap"&gt;${cfg.label}&lt;/span&gt;&lt;/div&gt;&lt;div style="font-size:10px;color:var(--tt);margin-bottom:6px"&gt;${fmtDate(e.fechaInicio)} → ${fmtDate(e.fechaFin)}&lt;/div&gt;&lt;div class="progress-track"&gt;&lt;div class="progress-fill" style="width:${e.progreso||0}%;background:${cfg.color}"&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;`;}).join('');</p>
-<p class="p1">}</p>
-<p class="p1">function openModalEtapa(e=null){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>editingEtapaId=e?e.id:null;document.getElementById('e-nombre').value=e?e.nombre:'';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('e-inicio').value=e?e.fechaInicio:today();document.getElementById('e-fin').value=e?e.fechaFin:'';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const prog=e?+e.progreso:0;document.getElementById('e-progreso').value=prog;document.getElementById('e-prog-val').textContent=prog;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('e-delete-btn').style.display=e?'block':'none';openModal('modal-etapa');</p>
-<p class="p1">}</p>
-<p class="p1">function openEditEtapa(id){const e=etapas.find(x=&gt;x.id===id);if(e)openModalEtapa(e)}</p>
-<p class="p1">async function saveEtapa(){</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const nombre=document.getElementById('e-nombre').value.trim();if(!nombre)return;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const id=editingEtapaId||uid();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>await fbSet('etapas',id,{nombre,fechaInicio:document.getElementById('e-inicio').value,fechaFin:document.getElementById('e-fin').value,progreso:+document.getElementById('e-progreso').value||0});</p>
-<p class="p1"><span class="Apple-converted-space">  </span>closeModal('modal-etapa');</p>
-<p class="p1">}</p>
-<p class="p1">async function deleteEtapa(){if(!confirm('¿Eliminar?'))return;await fbDel('etapas',editingEtapaId);closeModal('modal-etapa')}</p>
-<p class="p1">&lt;/script&gt;</p>
-<p class="p1">&lt;/body&gt;</p>
-<p class="p1">&lt;/html&gt;</p>
+
+<div id="loading-screen">
+  <div style="font-size:48px">🏗️</div>
+  <div class="spinner"></div>
+  <p>Cargando ObraControl...</p>
+</div>
+
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">🏗️</div>
+    <div class="auth-title">ObraControl</div>
+    <div class="auth-sub">Gestioná tu obra desde cualquier lugar</div>
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Ingresar</div>
+      <div class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Registrarse</div>
+    </div>
+    <div class="auth-error" id="auth-error"></div>
+    <div class="form-card" style="margin-bottom:10px">
+      <div class="form-group" id="auth-nombre-group" style="display:none">
+        <label class="form-label">Nombre</label>
+        <input class="form-input" id="auth-nombre" placeholder="Tu nombre">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" id="auth-email" type="email" placeholder="tu@email.com">
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Contraseña</label>
+        <input class="form-input" id="auth-pass" type="password" placeholder="Mínimo 6 caracteres">
+      </div>
+    </div>
+    <button class="btn btn-primary" id="auth-btn" onclick="doAuth()">Ingresar</button>
+    <div style="text-align:center;margin-top:12px;font-size:12px;color:var(--ts)" id="auth-switch-text">
+      ¿No tenés cuenta? <span style="color:var(--accent);cursor:pointer" onclick="switchAuthTab('register')">Registrate</span>
+    </div>
+  </div>
+</div>
+
+<div id="obras-screen">
+  <div class="obras-header">
+    <div>
+      <div style="font-size:11px;color:var(--ts);margin-bottom:2px">Bienvenido</div>
+      <h1 id="obras-username">Mis Obras</h1>
+    </div>
+    <button onclick="doLogout()" style="background:var(--surf2);border:.5px solid var(--border);color:var(--ts);padding:7px 14px;border-radius:20px;font-size:11px;cursor:pointer">Salir</button>
+  </div>
+  <div class="new-obra-btn" onclick="openModalNuevaObra()">
+    <div class="new-obra-plus">+</div>
+    <div>
+      <div style="font-size:14px;font-weight:600;color:var(--accent)">Nueva obra</div>
+      <div style="font-size:11px;color:var(--ts);margin-top:2px">Crear proyecto nuevo</div>
+    </div>
+  </div>
+  <div id="obras-list"></div>
+</div>
+
+<div id="sync-bar"></div>
+
+<div id="app">
+  <div class="top-bar">
+    <div class="top-bar-obra" onclick="volverAObras()">← <span id="top-obra-nombre">Mi Obra</span></div>
+    <button onclick="openConfig()" style="background:transparent;border:none;color:var(--ts);font-size:18px;cursor:pointer;padding:4px">⚙️</button>
+  </div>
+  <div id="s-dashboard" class="screen active" style="padding-top:4px">
+    <div class="page-header"><h1 id="obra-nombre-header">ObraControl</h1></div>
+    <div id="dashboard-content"></div>
+  </div>
+  <div id="s-gastos" class="screen">
+    <div class="page-header"><h1>Gastos</h1></div>
+    <input class="search-input" id="gasto-search" placeholder="🔍  Buscar gastos..." oninput="renderGastos()">
+    <div class="filter-row" id="gasto-filters"></div>
+    <div id="gastos-list"></div>
+  </div>
+  <div id="s-rubros" class="screen">
+    <div class="page-header"><h1>Rubros</h1></div>
+    <div id="rubros-list"></div>
+  </div>
+  <div id="s-materiales" class="screen">
+    <div class="page-header"><h1>Materiales</h1></div>
+    <input class="search-input" id="mat-search" placeholder="🔍  Buscar..." oninput="renderMateriales()">
+    <div id="materiales-list"></div>
+  </div>
+  <div id="s-timeline" class="screen">
+    <div class="page-header"><h1>Timeline</h1></div>
+    <div id="timeline-content"></div>
+  </div>
+  <nav class="tab-bar">
+    <div class="tab active" onclick="nav('dashboard')" id="tab-dashboard">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Inicio</span>
+    </div>
+    <div class="tab" onclick="nav('gastos')" id="tab-gastos">
+      <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>Gastos</span>
+    </div>
+    <div class="tab" onclick="nav('rubros')" id="tab-rubros">
+      <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg><span>Rubros</span>
+    </div>
+    <div class="tab" onclick="nav('materiales')" id="tab-materiales">
+      <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg><span>Materiales</span>
+    </div>
+    <div class="tab" onclick="nav('timeline')" id="tab-timeline">
+      <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><span>Timeline</span>
+    </div>
+  </nav>
+  <button class="fab" onclick="openFab()">+</button>
+</div>
+
+<!-- MODALES -->
+<div class="modal-overlay" id="modal-nueva-obra"><div class="modal">
+  <div class="modal-handle"></div><div class="modal-title">Nueva Obra</div>
+  <div class="form-card">
+    <div class="form-group"><label class="form-label">Nombre</label><input class="form-input" id="no-nombre" placeholder="Ej: Casa Belgrano"></div>
+    <div class="form-group"><label class="form-label">Dirección (opcional)</label><input class="form-input" id="no-dir" placeholder="Ej: Av. Belgrano 1234"></div>
+    <div class="form-group" style="margin-bottom:0"><label class="form-label">Presupuesto ($)</label><input class="form-input" id="no-presup" type="number" placeholder="0" inputmode="decimal"></div>
+  </div>
+  <button class="btn btn-primary" onclick="saveNuevaObra()">Crear obra</button>
+  <button class="btn" style="background:transparent;color:var(--ts)" onclick="closeModal('modal-nueva-obra')">Cancelar</button>
+</div></div>
+
+<div class="modal-overlay" id="modal-config"><div class="modal">
+  <div class="modal-handle"></div><div class="modal-title">Configurar Obra</div>
+  <div class="form-card">
+    <div class="form-group"><label class="form-label">Nombre</label><input class="form-input" id="cfg-nombre"></div>
+    <div class="form-group"><label class="form-label">Dirección</label><input class="form-input" id="cfg-dir"></div>
+    <div class="form-group" style="margin-bottom:0"><label class="form-label">Presupuesto ($)</label><input class="form-input" id="cfg-presup" type="number" inputmode="decimal"></div>
+  </div>
+  <button class="btn btn-primary" onclick="saveConfig()">Guardar</button>
+  <button class="btn btn-danger" onclick="deleteObra()">Eliminar esta obra</button>
+  <button class="btn" style="background:transparent;color:var(--ts)" onclick="closeModal('modal-config')">Cancelar</button>
+</div></div>
+
+<div class="modal-overlay" id="modal-gasto"><div class="modal">
+  <div class="modal-handle"></div><div class="modal-title" id="modal-gasto-title">Nuevo Gasto</div>
+  <div class="form-card">
+    <div class="form-group"><label class="form-label">Título</label><input class="form-input" id="g-titulo" placeholder="Ej: Cemento Portland ×20"></div>
+    <div class="form-group" style="margin-bottom:0"><label class="form-label">Monto ($)</label><input class="form-input big" id="g-monto" type="number" placeholder="0" inputmode="decimal"></div>
+  </div>
+  <div class="form-card">
+    <div class="form-group"><label class="form-label">Tipo</label><div class="chip-row" id="g-tipo-chips"></div></div>
+    <div class="form-group" style="margin-bottom:0"><label class="form-label">Rubro</label><div class="chip-row" id="g-rubro-chips"></div></div>
+  </div>
+  <div class="form-card"><div class="two-col">
+    <div class="form-group" style="margin-bottom:0"><label class="form-label">Fecha</label><input class="form-input" id="g-fecha" type="date"></div>
+    <div class="form-group" style="margin-bottom:0"><label class="form-label">Proveedor</label><input class="form-input" id="g-proveedor" placeholder="Opcional"></div>
+  </div></div>
+  <button class="btn btn-primary" onclick="saveGasto()">Guardar gasto</button>
+  <button class="btn btn-danger" id="g-delete-btn" style="display:none" onclick="deleteGasto()">Eliminar gasto</button>
+  <button class="btn" style="background:transparent;color:var(--ts)" onclick="closeModal('modal-gasto')">Cancelar</button>
+</div></div>
+
+<div class="modal-overlay" id="modal-stock"><div class="modal">
+  <div class="modal-handle"></div>
+  <div style="text-align:center;font-size:28px;margin-bottom:4px">📦</div>
+  <div class="modal-title" style="text-align:center">¿Agregar al inventario?</div>
+  <p style="font-size:12px;color:var(--ts);text-align:center;margin:-8px 0 16px">El material se suma al stock automáticamente.</p>
+  <div class="form-card">
+    <div class="form-group"><label class="form-label">Nombre</label><input class="form-input" id="sk-nombre"></div>
+    <div class="two-col">
+      <div class="form-group" style="margin-bottom:0"><label class="form-label">Cantidad</label><input class="form-input" id="sk-cantidad" type="number" placeholder="0" inputmode="decimal" oninput="calcSkTotal()"></div>
+      <div class="form-group" style="margin-bottom:0"><label class="form-label">Unidad</label>
+        <select class="form-input" id="sk-unidad"><option>bolsa</option><option>kg</option><option>m²</option><option>m³</option><option>m lineal</option><option>rollo</option><option>unidad</option><option>litro</option><option>caja</option></select>
+      </div>
+    </div>
+  </div>
+  <div class="form-card"><div class="two-col">
+    <div class="form-group" style="margin-bottom:0"><label class="form-label">Precio unitario ($)</label><input class="form-input" id="sk-precio" type="number" placeholder="0" inputmode="decimal" oninput="calcSkTotal()"></div>
+    <div class="form-group" style="margin-bottom:0"><label class="form-label">Total</label><div class="form-input" id="sk-total-preview" style="color:var(--green);font-weight:700">$0</div></div>
+  </div></div>
+  <div class="form-card">
+    <div class="form-group"><label class="form-label">Proveedor</label><input class="form-input" id="sk-proveedor" placeholder="Opcional"></div>
+    <div class="form-group"><label class="form-label">Rubro</label><div class="chip-row" id="sk-rubro-chips"></div></div>
+    <div class="form-group" style="margin-bottom:0"><label class="form-label">Estado</label><div class="chip-row" id="sk-estado-chips"></div></div>
+  </div>
+  <button class="btn btn-primary" onclick="saveStock()">Agregar al inventario</button>
+  <button class="btn" style="background:transparent;color:var(--ts);margin-top:8px" onclick="skipStock()">Omitir</button>
+</div></div>
+
+<div class="modal-overlay" id="modal-rubro"><div class="modal">
+  <div class="modal-handle"></div><div class="modal-title">Nuevo Rubro</div>
+  <div class="form-card">
+    <div class="form-group"><label class="form-label">Nombre</label><input class="form-input" id="r-nombre" placeholder="Ej: Albañilería"></div>
+    <div class="form-group"><label class="form-label">Ícono</label><div class="chip-row" id="r-icono-chips"></div></div>
+    <div class="form-group" style="margin-bottom:0"><label class="form-label">Presupuesto estimado ($)</label><input class="form-input" id="r-presupuesto" type="number" placeholder="0" inputmode="decimal"></div>
+  </div>
+  <button class="btn btn-primary" onclick="saveRubro()">Guardar rubro</button>
+  <button class="btn" style="background:transparent;color:var(--ts)" onclick="closeModal('modal-rubro')">Cancelar</button>
+</div></div>
+
+<div class="modal-overlay" id="modal-material"><div class="modal">
+  <div class="modal-handle"></div><div class="modal-title" id="modal-mat-title">Nuevo Material</div>
+  <div class="form-card">
+    <div class="form-group"><label class="form-label">Nombre</label><input class="form-input" id="m-nombre" placeholder="Ej: Cemento Portland"></div>
+    <div class="two-col">
+      <div class="form-group" style="margin-bottom:0"><label class="form-label">Cantidad</label><input class="form-input" id="m-cantidad" type="number" placeholder="0" inputmode="decimal"></div>
+      <div class="form-group" style="margin-bottom:0"><label class="form-label">Unidad</label>
+        <select class="form-input" id="m-unidad"><option>bolsa</option><option>kg</option><option>m²</option><option>m³</option><option>m lineal</option><option>rollo</option><option>unidad</option><option>litro</option><option>caja</option></select>
+      </div>
+    </div>
+  </div>
+  <div class="form-card"><div class="two-col">
+    <div class="form-group" style="margin-bottom:0"><label class="form-label">Precio unitario ($)</label><input class="form-input" id="m-precio" type="number" placeholder="0" inputmode="decimal" oninput="calcMatTotal()"></div>
+    <div class="form-group" style="margin-bottom:0"><label class="form-label">Total</label><div class="form-input" id="m-total-preview" style="color:var(--green);font-weight:700">$0</div></div>
+  </div></div>
+  <div class="form-card">
+    <div class="form-group"><label class="form-label">Proveedor</label><input class="form-input" id="m-proveedor" placeholder="Opcional"></div>
+    <div class="form-group"><label class="form-label">Rubro</label><div class="chip-row" id="m-rubro-chips"></div></div>
+    <div class="form-group" style="margin-bottom:0"><label class="form-label">Estado</label><div class="chip-row" id="m-estado-chips"></div></div>
+  </div>
+  <button class="btn btn-primary" onclick="saveMaterial()">Guardar material</button>
+  <button class="btn btn-danger" id="m-delete-btn" style="display:none" onclick="deleteMaterial()">Eliminar material</button>
+  <button class="btn" style="background:transparent;color:var(--ts)" onclick="closeModal('modal-material')">Cancelar</button>
+</div></div>
+
+<div class="modal-overlay" id="modal-etapa"><div class="modal">
+  <div class="modal-handle"></div><div class="modal-title">Etapa</div>
+  <div class="form-card">
+    <div class="form-group"><label class="form-label">Nombre</label><input class="form-input" id="e-nombre" placeholder="Ej: Contrapiso"></div>
+    <div class="two-col">
+      <div class="form-group" style="margin-bottom:0"><label class="form-label">Inicio</label><input class="form-input" id="e-inicio" type="date"></div>
+      <div class="form-group" style="margin-bottom:0"><label class="form-label">Fin estimado</label><input class="form-input" id="e-fin" type="date"></div>
+    </div>
+  </div>
+  <div class="form-card">
+    <div class="form-group" style="margin-bottom:0"><label class="form-label">Progreso: <span id="e-prog-val">0</span>%</label>
+      <input type="range" min="0" max="100" value="0" id="e-progreso" step="5" oninput="document.getElementById('e-prog-val').textContent=this.value" style="width:100%;margin-top:8px;accent-color:var(--accent)">
+    </div>
+  </div>
+  <button class="btn btn-primary" onclick="saveEtapa()">Guardar etapa</button>
+  <button class="btn btn-danger" id="e-delete-btn" style="display:none" onclick="deleteEtapa()">Eliminar etapa</button>
+  <button class="btn" style="background:transparent;color:var(--ts)" onclick="closeModal('modal-etapa')">Cancelar</button>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyBx-44Uf1LBkQitusHGF9sNMxjy3k8AxuQ",
+  authDomain:"gatos-casita-2473b.firebaseapp.com",
+  projectId:"gatos-casita-2473b",
+  storageBucket:"gatos-casita-2473b.firebasestorage.app",
+  messagingSenderId:"124725223268",
+  appId:"1:124725223268:web:cef88fa60a1ea64ac62471"
+});
+const auth=firebase.auth();
+const db=firebase.firestore();
+
+const TIPOS=[
+  {id:'material',label:'Material',color:'#6366F1',bg:'rgba(99,102,241,.12)',emoji:'📦'},
+  {id:'manoDeObra',label:'Mano de Obra',color:'#F59E0B',bg:'rgba(245,158,11,.12)',emoji:'👷'},
+  {id:'alquiler',label:'Alquiler',color:'#3B82F6',bg:'rgba(59,130,246,.12)',emoji:'🏗️'},
+  {id:'herramientas',label:'Herramientas',color:'#A855F7',bg:'rgba(168,85,247,.12)',emoji:'🔧'},
+  {id:'transporte',label:'Transporte',color:'#14B8A6',bg:'rgba(20,184,166,.12)',emoji:'🚛'},
+  {id:'imprevisto',label:'Imprevisto',color:'#EF4444',bg:'rgba(239,68,68,.12)',emoji:'⚠️'},
+];
+const ICONOS_RUBRO=['🧱','💧','⚡','🔩','🪣','🪟','🏠','🪚','🔑','🛠️'];
+const MAT_ESTADOS=[
+  {id:'disponible',label:'Disponible',color:'#10B981',bg:'rgba(16,185,129,.12)'},
+  {id:'pedido',label:'Pedido',color:'#F59E0B',bg:'rgba(245,158,11,.12)'},
+  {id:'agotado',label:'Agotado',color:'#EF4444',bg:'rgba(239,68,68,.12)'},
+  {id:'exceso',label:'Exceso',color:'#6366F1',bg:'rgba(99,102,241,.12)'},
+];
+const ESTADO_ETAPA={
+  pendiente:{label:'Pendiente',color:'#4A4A5A',bg:'rgba(74,74,90,.15)'},
+  enProgreso:{label:'En progreso',color:'#6366F1',bg:'rgba(99,102,241,.15)'},
+  atrasada:{label:'Atrasada',color:'#EF4444',bg:'rgba(239,68,68,.15)'},
+  completada:{label:'Completada',color:'#10B981',bg:'rgba(16,185,129,.15)'},
+};
+
+let currentUser=null,currentObraId=null,currentObraData={};
+let gastos=[],rubros=[],materiales=[],etapas=[];
+let unsubs=[];
+let editingGastoId=null,editingMatId=null,editingEtapaId=null;
+let selectedTipo='all',selectedTipoForm='material';
+let selectedRubroForm=null,selectedRubroMat=null,selectedEstadoMat='disponible';
+let selectedIcono='🧱',pendingStockGasto=null;
+let authMode='login',weeklyChart=null,rubroChart=null,currentScreen='dashboard';
+
+const uid=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
+const pesos=n=>'$'+Math.round(+n||0).toLocaleString('es-AR');
+const today=()=>new Date().toISOString().split('T')[0];
+const fmtDate=d=>d?new Date(d+'T12:00:00').toLocaleDateString('es-AR',{day:'numeric',month:'short'}):'';
+const getTipo=id=>TIPOS.find(t=>t.id===id)||TIPOS[0];
+const getRubro=id=>rubros.find(r=>r.id===id);
+const getMatEstado=id=>MAT_ESTADOS.find(e=>e.id===id)||MAT_ESTADOS[0];
+
+function userCol(sub){return db.collection(`usuarios/${currentUser.uid}/obras/${currentObraId}/${sub}`)}
+function userDoc(sub,id){return db.doc(`usuarios/${currentUser.uid}/obras/${currentObraId}/${sub}/${id}`)}
+function obraRef(){return db.doc(`usuarios/${currentUser.uid}/obras/${currentObraId}`)}
+
+function syncBar(msg,type){
+  const b=document.getElementById('sync-bar');
+  b.textContent=msg;b.className=type;
+  if(type==='ok')setTimeout(()=>{b.style.display='none';b.className=''},2000);
+}
+async function fbSet(sub,id,data){
+  syncBar('Guardando…','syncing');
+  try{await userDoc(sub,id).set({...data,_ts:firebase.firestore.FieldValue.serverTimestamp()});syncBar('✓ Guardado','ok')}
+  catch(e){syncBar('Error: '+e.message,'error')}
+}
+async function fbDel(sub,id){
+  syncBar('Eliminando…','syncing');
+  try{await userDoc(sub,id).delete();syncBar('✓ Eliminado','ok')}
+  catch(e){syncBar('Error: '+e.message,'error')}
+}
+
+// AUTH
+function switchAuthTab(mode){
+  authMode=mode;
+  document.getElementById('tab-login').classList.toggle('active',mode==='login');
+  document.getElementById('tab-register').classList.toggle('active',mode==='register');
+  document.getElementById('auth-nombre-group').style.display=mode==='register'?'block':'none';
+  document.getElementById('auth-btn').textContent=mode==='login'?'Ingresar':'Crear cuenta';
+  document.getElementById('auth-switch-text').innerHTML=mode==='login'
+    ?'¿No tenés cuenta? <span style="color:var(--accent);cursor:pointer" onclick="switchAuthTab(\'register\')">Registrate</span>'
+    :'¿Ya tenés cuenta? <span style="color:var(--accent);cursor:pointer" onclick="switchAuthTab(\'login\')">Ingresá</span>';
+  document.getElementById('auth-error').classList.remove('show');
+}
+async function doAuth(){
+  const email=document.getElementById('auth-email').value.trim();
+  const pass=document.getElementById('auth-pass').value;
+  const errEl=document.getElementById('auth-error');
+  errEl.classList.remove('show');
+  if(!email||!pass){errEl.textContent='Completá email y contraseña';errEl.classList.add('show');return;}
+  document.getElementById('auth-btn').textContent='...';
+  try{
+    if(authMode==='register'){
+      const nombre=document.getElementById('auth-nombre').value.trim()||'Usuario';
+      const cred=await auth.createUserWithEmailAndPassword(email,pass);
+      await cred.user.updateProfile({displayName:nombre});
+    }else{
+      await auth.signInWithEmailAndPassword(email,pass);
+    }
+  }catch(e){
+    const msgs={'auth/email-already-in-use':'Ese email ya está registrado.','auth/invalid-email':'Email inválido.','auth/weak-password':'Mínimo 6 caracteres.','auth/invalid-credential':'Email o contraseña incorrectos.','auth/user-not-found':'No existe esa cuenta.','auth/wrong-password':'Contraseña incorrecta.'};
+    errEl.textContent=msgs[e.code]||e.message;errEl.classList.add('show');
+    document.getElementById('auth-btn').textContent=authMode==='login'?'Ingresar':'Crear cuenta';
+  }
+}
+async function doLogout(){unsubs.forEach(u=>u());unsubs=[];await auth.signOut()}
+
+auth.onAuthStateChanged(user=>{
+  document.getElementById('loading-screen').style.display='none';
+  if(user){
+    currentUser=user;
+    document.getElementById('auth-screen').classList.remove('active');
+    document.getElementById('obras-username').textContent=user.displayName||'Mis Obras';
+    loadObras();
+  }else{
+    currentUser=null;currentObraId=null;
+    unsubs.forEach(u=>u());unsubs=[];
+    document.getElementById('app').classList.remove('active');
+    document.getElementById('obras-screen').classList.remove('active');
+    document.getElementById('auth-screen').classList.add('active');
+    switchAuthTab('login');
+  }
+});
+
+// OBRAS
+async function loadObras(){
+  document.getElementById('obras-screen').classList.add('active');
+  document.getElementById('app').classList.remove('active');
+  const snap=await db.collection(`usuarios/${currentUser.uid}/obras`).get();
+  const obras=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||''));
+  const el=document.getElementById('obras-list');
+  if(!obras.length){el.innerHTML=`<div class="empty"><div class="empty-icon">🏗️</div><p>Aún no tenés obras.<br>Creá la primera arriba.</p></div>`;return;}
+  el.innerHTML=obras.map(o=>`<div class="obra-item" onclick="abrirObra('${o.id}','${(o.nombre||'').replace(/'/g,"\\'")}')">
+    <div class="obra-item-icon">🏗️</div>
+    <div class="obra-item-info"><div class="obra-item-name">${o.nombre||'Sin nombre'}</div>
+    <div class="obra-item-meta">${o.direccion||'Sin dirección'}${o.presupuesto?' · Presup. '+pesos(o.presupuesto):''}</div></div>
+    <div style="color:var(--tt);font-size:18px">›</div>
+  </div>`).join('');
+}
+function openModalNuevaObra(){document.getElementById('no-nombre').value='';document.getElementById('no-dir').value='';document.getElementById('no-presup').value='';openModal('modal-nueva-obra')}
+async function saveNuevaObra(){
+  const nombre=document.getElementById('no-nombre').value.trim();if(!nombre)return;
+  const id=uid();
+  await db.collection(`usuarios/${currentUser.uid}/obras`).doc(id).set({nombre,direccion:document.getElementById('no-dir').value.trim()||'',presupuesto:+document.getElementById('no-presup').value||0,creadoEn:firebase.firestore.FieldValue.serverTimestamp()});
+  closeModal('modal-nueva-obra');loadObras();
+}
+function abrirObra(obraId,nombre){
+  currentObraId=obraId;unsubs.forEach(u=>u());unsubs=[];
+  document.getElementById('obras-screen').classList.remove('active');
+  document.getElementById('app').classList.add('active');
+  document.getElementById('top-obra-nombre').textContent=nombre;
+  document.getElementById('obra-nombre-header').textContent=nombre;
+  unsubs.push(db.doc(`usuarios/${currentUser.uid}/obras/${obraId}`).onSnapshot(snap=>{
+    if(snap.exists){currentObraData={...snap.data()};
+      document.getElementById('top-obra-nombre').textContent=currentObraData.nombre||nombre;
+      document.getElementById('obra-nombre-header').textContent=currentObraData.nombre||nombre;
+      if(currentScreen==='dashboard')renderDashboard();}
+  }));
+  unsubs.push(userCol('gastos').onSnapshot(snap=>{gastos=snap.docs.map(d=>({id:d.id,...d.data()}));if(currentScreen==='gastos')renderGastos();if(currentScreen==='dashboard')renderDashboard();}));
+  unsubs.push(userCol('rubros').onSnapshot(snap=>{rubros=snap.docs.map(d=>({id:d.id,...d.data()}));if(currentScreen==='rubros')renderRubros();}));
+  unsubs.push(userCol('materiales').onSnapshot(snap=>{materiales=snap.docs.map(d=>({id:d.id,...d.data()}));if(currentScreen==='materiales')renderMateriales();}));
+  unsubs.push(userCol('etapas').onSnapshot(snap=>{etapas=snap.docs.map(d=>({id:d.id,...d.data()}));if(currentScreen==='timeline')renderTimeline();}));
+  nav('dashboard');
+}
+function volverAObras(){unsubs.forEach(u=>u());unsubs=[];gastos=[];rubros=[];materiales=[];etapas=[];currentObraId=null;document.getElementById('app').classList.remove('active');loadObras()}
+
+// CONFIG
+function openConfig(){document.getElementById('cfg-nombre').value=currentObraData.nombre||'';document.getElementById('cfg-dir').value=currentObraData.direccion||'';document.getElementById('cfg-presup').value=currentObraData.presupuesto||'';openModal('modal-config')}
+async function saveConfig(){
+  const data={nombre:document.getElementById('cfg-nombre').value.trim()||'Mi Obra',direccion:document.getElementById('cfg-dir').value.trim()||'',presupuesto:+document.getElementById('cfg-presup').value||0};
+  syncBar('Guardando…','syncing');
+  try{await obraRef().set(data,{merge:true});syncBar('✓ Guardado','ok')}catch(e){syncBar('Error: '+e.message,'error')}
+  closeModal('modal-config');
+}
+async function deleteObra(){
+  if(!confirm('¿Eliminar esta obra y todos sus datos?'))return;
+  closeModal('modal-config');
+  for(const sub of['gastos','rubros','materiales','etapas']){
+    const snap=await userCol(sub).get();
+    const batch=db.batch();snap.docs.forEach(d=>batch.delete(d.ref));await batch.commit();
+  }
+  await obraRef().delete();volverAObras();
+}
+
+// NAV
+function nav(s){
+  document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(el=>el.classList.remove('active'));
+  document.getElementById('s-'+s).classList.add('active');
+  document.getElementById('tab-'+s).classList.add('active');
+  currentScreen=s;
+  if(s==='dashboard')renderDashboard();
+  if(s==='gastos')renderGastos();
+  if(s==='rubros')renderRubros();
+  if(s==='materiales')renderMateriales();
+  if(s==='timeline')renderTimeline();
+}
+function openFab(){
+  if(currentScreen==='dashboard'||currentScreen==='gastos')openModalGasto();
+  else if(currentScreen==='rubros')openModalRubro();
+  else if(currentScreen==='materiales')openModalMaterial();
+  else if(currentScreen==='timeline')openModalEtapa();
+}
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+document.querySelectorAll('.modal-overlay').forEach(el=>{el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('open')})});
+
+// DASHBOARD
+function gastoTotal(){return gastos.reduce((a,g)=>a+(+g.monto||0),0)}
+function gastoSemanal(){const d=new Date();d.setDate(d.getDate()-7);return gastos.filter(g=>new Date(g.fecha+'T12:00:00')>=d).reduce((a,g)=>a+(+g.monto||0),0)}
+function avanceObra(){if(!etapas.length)return 0;return Math.round(etapas.reduce((a,e)=>a+(+e.progreso||0),0)/etapas.length)}
+function estadoEtapa(e){if(+e.progreso===100)return 'completada';if(e.fechaFin&&new Date(e.fechaFin+'T12:00:00')<new Date()&&+e.progreso<100)return 'atrasada';return +e.progreso>0?'enProgreso':'pendiente'}
+function getWeeksData(n=8){const weeks=[];for(let i=n-1;i>=0;i--){const end=new Date();end.setDate(end.getDate()-i*7);end.setHours(23,59,59);const start=new Date(end);start.setDate(start.getDate()-6);start.setHours(0,0,0);const total=gastos.filter(g=>{const d=new Date(g.fecha+'T12:00:00');return d>=start&&d<=end}).reduce((a,g)=>a+(+g.monto||0),0);weeks.push({label:start.toLocaleDateString('es-AR',{day:'numeric',month:'short'}),total});}return weeks}
+
+function renderDashboard(){
+  if(!currentObraId)return;
+  const total=gastoTotal(),semanal=gastoSemanal(),avance=avanceObra();
+  const tareasActivas=etapas.filter(e=>estadoEtapa(e)==='enProgreso').length;
+  const presup=+currentObraData.presupuesto||0,pct=presup>0?Math.min(Math.round(total/presup*100),100):0;
+  const gpRubro=rubros.map(r=>({nombre:r.nombre,icono:r.icono,total:gastos.filter(g=>g.rubroId===r.id).reduce((a,g)=>a+(+g.monto||0),0)})).filter(r=>r.total>0).sort((a,b)=>b.total-a.total).slice(0,6);
+  const totalMat=materiales.reduce((a,m)=>a+((+m.cantidad||0)*(+m.precio||0)),0);
+  const ultimos=[...gastos].sort((a,b)=>new Date(b.fecha)-new Date(a.fecha)).slice(0,4);
+  document.getElementById('dashboard-content').innerHTML=`
+    <div class="metric-grid">
+      <div class="metric-card span2">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><div class="metric-label">Gasto total acumulado</div>
+            <div class="metric-value" style="font-size:24px">${pesos(total)}</div>
+            ${presup>0?`<div class="metric-sub">${pct}% del presupuesto · ${pesos(presup-total)} restante</div>`:`<div class="metric-sub" style="cursor:pointer;color:var(--accent)" onclick="openConfig()">+ Configurar presupuesto</div>`}
+          </div>
+          ${presup>0?`<svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="none" stroke="var(--surf2)" stroke-width="5"/><circle cx="27" cy="27" r="22" fill="none" stroke="var(--accent)" stroke-width="5" stroke-dasharray="${(2*Math.PI*22).toFixed(2)}" stroke-dashoffset="${(2*Math.PI*22*(1-pct/100)).toFixed(2)}" stroke-linecap="round" transform="rotate(-90 27 27)"/><text x="27" y="31" text-anchor="middle" font-size="11" fill="var(--tp)" font-weight="700">${pct}%</text></svg>`:''}
+        </div>
+        ${presup>0?`<div class="progress-track" style="margin-top:10px"><div class="progress-fill" style="width:${pct}%;background:var(--accent)"></div></div>`:''}
+      </div>
+      <div class="metric-card"><div class="metric-label">Esta semana</div><div class="metric-value" style="color:var(--green)">${pesos(semanal)}</div></div>
+      <div class="metric-card"><div class="metric-label">Avance</div><div class="metric-value" style="color:var(--accent)">${avance}%</div><div class="metric-sub">${tareasActivas} activa${tareasActivas!==1?'s':''}</div></div>
+      <div class="metric-card"><div class="metric-label">Materiales</div><div class="metric-value" style="color:var(--amber);font-size:16px">${pesos(totalMat)}</div><div class="metric-sub">${materiales.length} ítems</div></div>
+      <div class="metric-card"><div class="metric-label">Rubros</div><div class="metric-value">${rubros.length}</div><div class="metric-sub">${gpRubro.length} con gastos</div></div>
+    </div>
+    <div class="card"><div class="section-title">Evolución semanal</div><div class="chart-wrap"><canvas id="chart-weekly"></canvas></div></div>
+    ${gpRubro.length?`<div class="card"><div class="section-title">Distribución por rubro</div><div class="chart-wrap"><canvas id="chart-rubros"></canvas></div></div>`:''}
+    <div class="section-title" style="margin-top:4px">Últimos movimientos</div>
+    ${ultimos.length?ultimos.map(g=>movRow(g)).join(''):`<div class="empty"><div class="empty-icon">💸</div><p>Sin gastos aún.<br>Tocá + para agregar.</p></div>`}`;
+  requestAnimationFrame(()=>{renderWeeklyChart();if(gpRubro.length)renderRubroChart(gpRubro)});
+}
+function renderWeeklyChart(){
+  const el=document.getElementById('chart-weekly');if(!el)return;
+  if(weeklyChart){weeklyChart.destroy();weeklyChart=null}
+  const weeks=getWeeksData(8);
+  weeklyChart=new Chart(el,{type:'bar',data:{labels:weeks.map(w=>w.label),datasets:[{label:'Gastos',data:weeks.map(w=>w.total),backgroundColor:'rgba(99,102,241,0.5)',borderColor:'rgba(99,102,241,0.9)',borderWidth:1.5,borderRadius:4},{label:'Tendencia',data:weeks.map(w=>w.total),type:'line',borderColor:'rgba(16,185,129,0.8)',backgroundColor:'rgba(16,185,129,0.08)',borderWidth:2,pointRadius:3,pointBackgroundColor:'#10B981',fill:true,tension:0.4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#1C1C24',titleColor:'#8B8B9E',bodyColor:'#F1F1F3',borderColor:'#2A2A38',borderWidth:1,callbacks:{label:ctx=>' '+pesos(ctx.parsed.y)}}},scales:{x:{grid:{color:'rgba(42,42,56,0.6)'},ticks:{color:'#4A4A5A',font:{size:9}}},y:{grid:{color:'rgba(42,42,56,0.6)'},ticks:{color:'#4A4A5A',font:{size:9},callback:v=>pesos(v)},beginAtZero:true}}}});
+}
+function renderRubroChart(data){
+  const el=document.getElementById('chart-rubros');if(!el)return;
+  if(rubroChart){rubroChart.destroy();rubroChart=null}
+  const colors=['#6366F1','#10B981','#F59E0B','#EF4444','#A855F7','#14B8A6'];
+  rubroChart=new Chart(el,{type:'doughnut',data:{labels:data.map(r=>r.icono+' '+r.nombre),datasets:[{data:data.map(r=>r.total),backgroundColor:colors.slice(0,data.length).map(c=>c+'CC'),borderColor:colors.slice(0,data.length),borderWidth:1.5,hoverOffset:6}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{position:'right',labels:{color:'#8B8B9E',font:{size:10},boxWidth:10,padding:8}},tooltip:{backgroundColor:'#1C1C24',titleColor:'#F1F1F3',bodyColor:'#8B8B9E',borderColor:'#2A2A38',borderWidth:1,callbacks:{label:ctx=>' '+pesos(ctx.parsed)}}}}});
+}
+
+// GASTOS
+function movRow(g){const t=getTipo(g.tipo),r=getRubro(g.rubroId);return`<div class="mov-row" onclick="openEditGasto('${g.id}')"><div class="mov-icon" style="background:${t.bg}">${t.emoji}</div><div class="mov-info"><div class="mov-title">${g.titulo}</div><div class="mov-sub">${t.label}${r?' · '+r.nombre:''} · ${fmtDate(g.fecha)}</div></div><div class="mov-amount" style="color:var(--red)">-${pesos(g.monto)}</div></div>`}
+function renderGastos(){
+  document.getElementById('gasto-filters').innerHTML=`<div class="filter-chip ${selectedTipo==='all'?'active':''}" onclick="setFiltroTipo('all')">Todos</div>`+TIPOS.map(t=>`<div class="filter-chip ${selectedTipo===t.id?'active':''}" onclick="setFiltroTipo('${t.id}')">${t.emoji} ${t.label}</div>`).join('');
+  const q=(document.getElementById('gasto-search')||{}).value||'';
+  let lista=[...gastos].sort((a,b)=>new Date(b.fecha)-new Date(a.fecha));
+  if(selectedTipo!=='all')lista=lista.filter(g=>g.tipo===selectedTipo);
+  if(q)lista=lista.filter(g=>g.titulo.toLowerCase().includes(q.toLowerCase())||(g.proveedor||'').toLowerCase().includes(q.toLowerCase()));
+  const total=lista.reduce((a,g)=>a+(+g.monto||0),0);
+  document.getElementById('gastos-list').innerHTML=(lista.length?`<div class="summary-bar"><div class="sum-item"><div class="sum-val">${lista.length}</div><div class="sum-label">gastos</div></div><div class="sum-item"><div class="sum-val" style="color:var(--red)">${pesos(total)}</div><div class="sum-label">total</div></div></div>`:'')+( lista.length?lista.map(g=>movRow(g)).join(''):`<div class="empty"><div class="empty-icon">💸</div><p>Sin gastos aún.</p></div>`);
+}
+function setFiltroTipo(t){selectedTipo=t;renderGastos()}
+function openModalGasto(g=null){
+  editingGastoId=g?g.id:null;
+  document.getElementById('modal-gasto-title').textContent=g?'Editar Gasto':'Nuevo Gasto';
+  document.getElementById('g-titulo').value=g?g.titulo:'';document.getElementById('g-monto').value=g?g.monto:'';
+  document.getElementById('g-fecha').value=g?g.fecha:today();document.getElementById('g-proveedor').value=g?g.proveedor||'':'';
+  selectedTipoForm=g?g.tipo:'material';selectedRubroForm=g?g.rubroId:null;
+  document.getElementById('g-delete-btn').style.display=g?'block':'none';
+  renderGastoChips();openModal('modal-gasto');
+}
+function openEditGasto(id){const g=gastos.find(x=>x.id===id);if(g)openModalGasto(g)}
+function renderGastoChips(){
+  document.getElementById('g-tipo-chips').innerHTML=TIPOS.map(t=>`<div class="chip ${selectedTipoForm===t.id?'selected':''}" onclick="selectTipoForm('${t.id}')">${t.emoji} ${t.label}</div>`).join('');
+  document.getElementById('g-rubro-chips').innerHTML=`<div class="chip ${!selectedRubroForm?'selected':''}" onclick="selectRubroForm(null)">Sin rubro</div>`+rubros.map(r=>`<div class="chip ${selectedRubroForm===r.id?'selected':''}" onclick="selectRubroForm('${r.id}')">${r.icono} ${r.nombre}</div>`).join('');
+}
+function selectTipoForm(id){selectedTipoForm=id;renderGastoChips()}
+function selectRubroForm(id){selectedRubroForm=id;renderGastoChips()}
+async function saveGasto(){
+  const titulo=document.getElementById('g-titulo').value.trim();const monto=+document.getElementById('g-monto').value;if(!titulo||!monto)return;
+  const isNew=!editingGastoId,id=editingGastoId||uid();
+  const data={titulo,monto,fecha:document.getElementById('g-fecha').value,tipo:selectedTipoForm,rubroId:selectedRubroForm||null,proveedor:document.getElementById('g-proveedor').value.trim()||null};
+  await fbSet('gastos',id,data);closeModal('modal-gasto');
+  if(isNew&&selectedTipoForm==='material'){pendingStockGasto={titulo,monto,rubroId:selectedRubroForm,proveedor:data.proveedor};setTimeout(()=>openModalStock(),250);}
+}
+async function deleteGasto(){if(!confirm('¿Eliminar?'))return;await fbDel('gastos',editingGastoId);closeModal('modal-gasto')}
+
+// STOCK
+function openModalStock(){
+  const g=pendingStockGasto;if(!g)return;
+  document.getElementById('sk-nombre').value=g.titulo;document.getElementById('sk-precio').value='';
+  document.getElementById('sk-cantidad').value='';document.getElementById('sk-proveedor').value=g.proveedor||'';
+  document.getElementById('sk-total-preview').textContent='$0';document.getElementById('sk-unidad').selectedIndex=0;
+  selectedEstadoMat='disponible';selectedRubroMat=g.rubroId||null;renderStockChips();openModal('modal-stock');
+}
+function renderStockChips(){
+  document.getElementById('sk-estado-chips').innerHTML=MAT_ESTADOS.map(e=>`<div class="chip ${selectedEstadoMat===e.id?'selected':''}" onclick="selSkEstado('${e.id}')" style="${selectedEstadoMat===e.id?'background:'+e.bg+';color:'+e.color+';border-color:'+e.color:''}">${e.label}</div>`).join('');
+  document.getElementById('sk-rubro-chips').innerHTML=`<div class="chip ${!selectedRubroMat?'selected':''}" onclick="selSkRubro(null)">Sin rubro</div>`+rubros.map(r=>`<div class="chip ${selectedRubroMat===r.id?'selected':''}" onclick="selSkRubro('${r.id}')">${r.icono} ${r.nombre}</div>`).join('');
+}
+function selSkEstado(id){selectedEstadoMat=id;renderStockChips()}
+function selSkRubro(id){selectedRubroMat=id;renderStockChips()}
+function calcSkTotal(){document.getElementById('sk-total-preview').textContent=pesos((+document.getElementById('sk-cantidad').value||0)*(+document.getElementById('sk-precio').value||0))}
+async function saveStock(){
+  const nombre=document.getElementById('sk-nombre').value.trim(),cantidad=+document.getElementById('sk-cantidad').value;
+  if(!nombre||!cantidad){closeModal('modal-stock');return;}
+  await fbSet('materiales',uid(),{nombre,cantidad,unidad:document.getElementById('sk-unidad').value,precio:+document.getElementById('sk-precio').value||0,proveedor:document.getElementById('sk-proveedor').value.trim()||null,rubroId:selectedRubroMat,estado:selectedEstadoMat});
+  pendingStockGasto=null;closeModal('modal-stock');
+}
+function skipStock(){pendingStockGasto=null;closeModal('modal-stock')}
+
+// RUBROS
+function renderRubros(){
+  const el=document.getElementById('rubros-list');
+  if(!rubros.length){el.innerHTML=`<div class="empty"><div class="empty-icon">📦</div><p>Sin rubros aún.</p></div>`;return;}
+  el.innerHTML=rubros.map(r=>{const gastosR=gastos.filter(g=>g.rubroId===r.id);const total=gastosR.reduce((a,g)=>a+(+g.monto||0),0);const presup=+r.presupuesto||0,pct=presup>0?Math.min(Math.round(total/presup*100),100):0;
+    return`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:20px">${r.icono}</span><span style="font-size:14px;font-weight:600">${r.nombre}</span></div><span style="font-size:13px;font-weight:700;color:var(--red)">${pesos(total)}</span></div>${presup>0?`<div style="display:flex;justify-content:space-between;font-size:10px;color:var(--tt);margin-bottom:5px"><span>Gastado: ${pesos(total)}</span><span>Presup: ${pesos(presup)}</span></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${pct>100?'var(--red)':'var(--accent)'}"></div></div><div style="font-size:9px;color:var(--tt);margin-top:3px;text-align:right">${pct}% usado</div>`:''}</div>`;}).join('');
+}
+function openModalRubro(){document.getElementById('r-nombre').value='';document.getElementById('r-presupuesto').value='';selectedIcono=ICONOS_RUBRO[0];document.getElementById('r-icono-chips').innerHTML=ICONOS_RUBRO.map(ic=>`<div class="chip ${selectedIcono===ic?'selected':''}" onclick="selectIcono('${ic}')">${ic}</div>`).join('');openModal('modal-rubro')}
+function selectIcono(ic){selectedIcono=ic;document.querySelectorAll('#r-icono-chips .chip').forEach(c=>{c.classList.toggle('selected',c.textContent===ic)})}
+async function saveRubro(){const nombre=document.getElementById('r-nombre').value.trim();if(!nombre)return;await fbSet('rubros',uid(),{nombre,icono:selectedIcono,presupuesto:+document.getElementById('r-presupuesto').value||0});closeModal('modal-rubro')}
+
+// MATERIALES
+function renderMateriales(){
+  const q=(document.getElementById('mat-search')||{}).value||'';
+  let lista=[...materiales].sort((a,b)=>a.nombre.localeCompare(b.nombre));
+  if(q)lista=lista.filter(m=>m.nombre.toLowerCase().includes(q.toLowerCase())||(m.proveedor||'').toLowerCase().includes(q.toLowerCase()));
+  const totalInv=materiales.reduce((a,m)=>a+((+m.cantidad||0)*(+m.precio||0)),0);
+  document.getElementById('materiales-list').innerHTML=
+    (materiales.length?`<div class="summary-bar"><div class="sum-item"><div class="sum-val">${materiales.length}</div><div class="sum-label">ítems</div></div><div class="sum-item"><div class="sum-val" style="color:var(--amber)">${pesos(totalInv)}</div><div class="sum-label">invertido</div></div><div class="sum-item"><div class="sum-val" style="color:var(--red)">${materiales.filter(m=>m.estado==='agotado').length}</div><div class="sum-label">agotados</div></div><div class="sum-item"><div class="sum-val" style="color:var(--green)">${materiales.filter(m=>m.estado==='pedido').length}</div><div class="sum-label">pedidos</div></div></div>`:'')
+    +(lista.length?lista.map(m=>{const est=getMatEstado(m.estado||'disponible'),r=getRubro(m.rubroId);return`<div class="mat-row" onclick="openEditMaterial('${m.id}')"><div class="mat-icon">📦</div><div class="mat-info"><div class="mat-name">${m.nombre}</div><div class="mat-sub">${m.cantidad} ${m.unidad}${r?' · '+r.icono+' '+r.nombre:''}${m.proveedor?' · '+m.proveedor:''}</div><div style="margin-top:4px"><span class="badge" style="background:${est.bg};color:${est.color}">${est.label}</span></div></div><div style="text-align:right"><div style="font-size:12px;font-weight:600">${pesos((+m.cantidad||0)*(+m.precio||0))}</div><div style="font-size:9px;color:var(--tt);margin-top:2px">${pesos(m.precio)} / ${m.unidad}</div></div></div>`}).join(''):`<div class="empty"><div class="empty-icon">📦</div><p>Sin materiales aún.</p></div>`);
+}
+function calcMatTotal(){document.getElementById('m-total-preview').textContent=pesos((+document.getElementById('m-cantidad').value||0)*(+document.getElementById('m-precio').value||0))}
+function openModalMaterial(m=null){
+  editingMatId=m?m.id:null;document.getElementById('modal-mat-title').textContent=m?'Editar Material':'Nuevo Material';
+  document.getElementById('m-nombre').value=m?m.nombre:'';document.getElementById('m-cantidad').value=m?m.cantidad:'';
+  document.getElementById('m-precio').value=m?m.precio:'';document.getElementById('m-proveedor').value=m?m.proveedor||'':'';
+  document.getElementById('m-total-preview').textContent=m?pesos((+m.cantidad||0)*(+m.precio||0)):'$0';
+  document.getElementById('m-delete-btn').style.display=m?'block':'none';
+  const us=document.getElementById('m-unidad');if(m&&m.unidad)[...us.options].forEach((o,i)=>{if(o.value===m.unidad)us.selectedIndex=i});
+  selectedRubroMat=m?m.rubroId:null;selectedEstadoMat=m?m.estado||'disponible':'disponible';
+  renderMatChips();openModal('modal-material');
+}
+function openEditMaterial(id){const m=materiales.find(x=>x.id===id);if(m)openModalMaterial(m)}
+function renderMatChips(){
+  document.getElementById('m-rubro-chips').innerHTML=`<div class="chip ${!selectedRubroMat?'selected':''}" onclick="selMatRubro(null)">Sin rubro</div>`+rubros.map(r=>`<div class="chip ${selectedRubroMat===r.id?'selected':''}" onclick="selMatRubro('${r.id}')">${r.icono} ${r.nombre}</div>`).join('');
+  document.getElementById('m-estado-chips').innerHTML=MAT_ESTADOS.map(e=>`<div class="chip ${selectedEstadoMat===e.id?'selected':''}" onclick="selMatEstado('${e.id}')" style="${selectedEstadoMat===e.id?'background:'+e.bg+';color:'+e.color+';border-color:'+e.color:''}">${e.label}</div>`).join('');
+}
+function selMatRubro(id){selectedRubroMat=id;renderMatChips()}
+function selMatEstado(id){selectedEstadoMat=id;renderMatChips()}
+async function saveMaterial(){
+  const nombre=document.getElementById('m-nombre').value.trim();if(!nombre)return;
+  const id=editingMatId||uid();
+  await fbSet('materiales',id,{nombre,cantidad:+document.getElementById('m-cantidad').value||0,unidad:document.getElementById('m-unidad').value,precio:+document.getElementById('m-precio').value||0,proveedor:document.getElementById('m-proveedor').value.trim()||null,rubroId:selectedRubroMat,estado:selectedEstadoMat});
+  closeModal('modal-material');
+}
+async function deleteMaterial(){if(!confirm('¿Eliminar?'))return;await fbDel('materiales',editingMatId);closeModal('modal-material')}
+
+// TIMELINE
+function renderTimeline(){
+  const el=document.getElementById('timeline-content');
+  if(!etapas.length){el.innerHTML=`<div class="empty"><div class="empty-icon">📅</div><p>Sin etapas aún.</p></div>`;return;}
+  const sorted=[...etapas].sort((a,b)=>new Date(a.fechaInicio)-new Date(b.fechaInicio));
+  el.innerHTML=sorted.map((e,i)=>{const est=estadoEtapa(e),cfg=ESTADO_ETAPA[est],isLast=i===sorted.length-1;const dot=est==='completada'?'✓':est==='atrasada'?'!':Math.round(+e.progreso||0)+'%';
+    return`<div class="etapa-row"><div class="etapa-line"><div class="etapa-dot" style="background:${cfg.bg};color:${cfg.color}">${dot}</div>${!isLast?'<div class="etapa-connector"></div>':''}</div><div class="etapa-content" onclick="openEditEtapa('${e.id}')"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:3px"><div style="font-size:13px;font-weight:600">${e.nombre}</div><span class="badge" style="background:${cfg.bg};color:${cfg.color};margin-left:8px;white-space:nowrap">${cfg.label}</span></div><div style="font-size:10px;color:var(--tt);margin-bottom:6px">${fmtDate(e.fechaInicio)} → ${fmtDate(e.fechaFin)}</div><div class="progress-track"><div class="progress-fill" style="width:${e.progreso||0}%;background:${cfg.color}"></div></div></div></div>`;}).join('');
+}
+function openModalEtapa(e=null){
+  editingEtapaId=e?e.id:null;document.getElementById('e-nombre').value=e?e.nombre:'';
+  document.getElementById('e-inicio').value=e?e.fechaInicio:today();document.getElementById('e-fin').value=e?e.fechaFin:'';
+  const prog=e?+e.progreso:0;document.getElementById('e-progreso').value=prog;document.getElementById('e-prog-val').textContent=prog;
+  document.getElementById('e-delete-btn').style.display=e?'block':'none';openModal('modal-etapa');
+}
+function openEditEtapa(id){const e=etapas.find(x=>x.id===id);if(e)openModalEtapa(e)}
+async function saveEtapa(){
+  const nombre=document.getElementById('e-nombre').value.trim();if(!nombre)return;
+  const id=editingEtapaId||uid();
+  await fbSet('etapas',id,{nombre,fechaInicio:document.getElementById('e-inicio').value,fechaFin:document.getElementById('e-fin').value,progreso:+document.getElementById('e-progreso').value||0});
+  closeModal('modal-etapa');
+}
+async function deleteEtapa(){if(!confirm('¿Eliminar?'))return;await fbDel('etapas',editingEtapaId);closeModal('modal-etapa')}
+</script>
 </body>
 </html>
